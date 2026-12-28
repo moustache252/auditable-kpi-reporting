@@ -1,0 +1,105 @@
+// Measures for the card payments model.
+// Same definitions as docs/kpi_dictionary.md and sql/03_kpis.sql.
+// dim_date must be marked as the date table (date column: dim_date[date]).
+
+// ---------------------------------------------------------------- Volume and value
+// Reversed transactions never count.
+
+Transactions =
+CALCULATE (
+    COUNTROWS ( fact_card_transactions ),
+    fact_card_transactions[is_reversed] = FALSE ()
+)
+
+Card Spend EUR =
+CALCULATE (
+    SUM ( fact_card_transactions[amount_eur] ),
+    fact_card_transactions[is_reversed] = FALSE ()
+)
+
+Fee Income EUR =
+CALCULATE (
+    SUM ( fact_card_transactions[fee_eur] ),
+    fact_card_transactions[is_reversed] = FALSE ()
+)
+
+Active Customers =
+CALCULATE (
+    DISTINCTCOUNT ( fact_card_transactions[customer_key] ),
+    fact_card_transactions[is_reversed] = FALSE ()
+)
+
+Average Ticket EUR =
+DIVIDE ( [Card Spend EUR], [Transactions] )
+
+// ---------------------------------------------------------------- Risk
+// The dispute rate is over card payments (POS and online). ATM withdrawals are not in the denominator.
+
+Card Payments =
+CALCULATE (
+    [Transactions],
+    fact_card_transactions[channel] IN { "POS", "ONLINE" }
+)
+
+Disputed Payments =
+CALCULATE (
+    [Transactions],
+    fact_card_transactions[is_disputed] = TRUE ()
+)
+
+Dispute Rate =
+DIVIDE ( [Disputed Payments], [Card Payments] )
+
+// ---------------------------------------------------------------- Change over time
+
+Card Spend Previous Month =
+CALCULATE ( [Card Spend EUR], DATEADD ( dim_date[date], -1, MONTH ) )
+
+Card Spend MoM % =
+DIVIDE ( [Card Spend EUR] - [Card Spend Previous Month], [Card Spend Previous Month] )
+
+Card Spend Same Month Last Year =
+CALCULATE ( [Card Spend EUR], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+
+Card Spend YoY % =
+DIVIDE (
+    [Card Spend EUR] - [Card Spend Same Month Last Year],
+    [Card Spend Same Month Last Year]
+)
+
+Card Spend YTD =
+TOTALYTD ( [Card Spend EUR], dim_date[date] )
+
+// ---------------------------------------------------------------- Branches
+
+Branch Spend Rank =
+RANKX ( ALL ( dim_branch[branch_name] ), [Card Spend EUR],, DESC, DENSE )
+
+Branch Share of Spend =
+DIVIDE (
+    [Card Spend EUR],
+    CALCULATE ( [Card Spend EUR], ALL ( dim_branch ) )
+)
+
+// ---------------------------------------------------------------- Customers
+
+Customers Onboarded =
+COUNTROWS ( dim_customer )
+
+Activation Rate 30d =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( dim_customer ), dim_customer[activated_within_30d] = TRUE () ),
+    [Customers Onboarded]
+)
+
+// ---------------------------------------------------------------- Budget
+// Valid by month and in total. The budget has no branch, so do not slice these by branch.
+
+Budget Fee Income EUR =
+SUMX (
+    fact_budget,
+    fact_budget[budget_transactions] * fact_budget[budget_fee_per_transaction_eur]
+)
+
+Fee Variance vs Budget EUR =
+[Fee Income EUR] - [Budget Fee Income EUR]

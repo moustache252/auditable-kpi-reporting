@@ -1,0 +1,23 @@
+check_id,kind,description,findings,status,action
+L01,LANDING,Ledger rows loaded more than once,180,FOUND,"Deduplicated, most recent load kept"
+L02,LANDING,"Amount missing, zero or negative",25,FOUND,Quarantined
+L03,LANDING,Booking date outside the reporting period,15,FOUND,Quarantined
+L04,LANDING,Customer not found in the CRM extract,40,FOUND,Quarantined
+L05,LANDING,Channel code not in the reference list,10,FOUND,Quarantined
+L06,LANDING,"Channel typed in a non-standard way (pos, E-COM, trailing spaces)",4430,FOUND,Standardised to POS / ONLINE / ATM
+L07,LANDING,Card payment without a merchant category,250,FOUND,"Reported as 'Unknown', raised with the data owner"
+R01,RECONCILIATION,"Settled by the processor, missing in the ledger",120,FOUND,Listed for investigation
+R02,RECONCILIATION,"Booked in the ledger, missing at the processor",60,FOUND,Listed for investigation
+R03,RECONCILIATION,"Same payment, different amount in the two systems",90,FOUND,Listed for investigation
+R04,RECONCILIATION,"Settled in one month, booked in the next",300,FOUND,"Listed, no amount at stake"
+M01,MODEL,Fact table: a transaction reference appears twice,0,PASS,None needed
+M02,MODEL,Fact table: a key or an amount is empty,0,PASS,None needed
+M03,MODEL,"Fact table: a row points to a customer, date or branch that does not exist",0,PASS,None needed
+M04,MODEL,Fact table: amount not positive or fee negative,0,PASS,None needed
+M05,MODEL,Row count control: rows received = fact + duplicates + quarantine,0,PASS,None needed
+M06,MODEL,Reconciliation control: a month has a difference not explained by a listed break,0,PASS,None needed
+M07,MODEL,KPI control: monthly spend does not add up to the fact table,0,PASS,None needed
+M08,MODEL,Variance control: volume effect + rate effect differs from the total variance,0,PASS,None needed
+M09,MODEL,Completeness: a calendar day of the period has no transaction,0,PASS,None needed
+M10,MODEL,Privacy: a published cell describes fewer customers than the minimum cell size,0,PASS,None needed
+M11,MODEL,Privacy: a direct identifier column is present in the warehouse,0,PASS,None needed

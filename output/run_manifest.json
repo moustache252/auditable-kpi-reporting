@@ -1,0 +1,31 @@
+{
+  "period": {
+    "start": "2025-06-01",
+    "end": "2026-11-30"
+  },
+  "inputs": {
+    "crm_customers.csv": {
+      "sha256": "152c084930e6fef1d88b70752da35046cfe7d967256c4a2e674a4ff00b6bc335"
+    },
+    "core_ledger_transactions.csv": {
+      "sha256": "6f8e14e30c9fba7df8db350a4fbb38d9d766dbf897c057ef32a6f19929370f28"
+    },
+    "processor_settlement.csv": {
+      "sha256": "6ba9047e913cd25b57653602f8d14c3fe4a01075648f9d3aa45461a84243dd6d"
+    },
+    "finance_budget.csv": {
+      "sha256": "a31ae7b83f846c544dc62ed48668e06b1ce8c9e63bd200ee98b7198a911a1bd4"
+    },
+    "ref_branches.csv": {
+      "sha256": "3e1ab1536c24dcea51fd0b8dcd42cf0f0bd0397c01c05df74ee905dbe4b64aba"
+    }
+  },
+  "row_counts": {
+    "ledger_rows_received": 295412,
+    "duplicate_loads_removed": 180,
+    "rows_quarantined": 90,
+    "fact_rows": 295142,
+    "processor_rows_received": 261042,
+    "reconciliation_breaks": 570
+  }
+}

@@ -1,0 +1,6 @@
+# Source extracts, staging files and the warehouse are rebuilt by `python run.py`.
+# The landing zone holds (synthetic) personal data: it is never committed.
+data/
+__pycache__/
+*.pyc
+.venv/

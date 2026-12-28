@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card payments report</title>
+<style>
+  body { margin: 0; background: #f9f9f9; color: #191919; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 56px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  p.sub { color: #666666; margin: 0 0 12px; }
+  p.status { display: inline-block; margin: 0 0 16px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  p.status.ok { background: #e3f4e6; color: #17602a; }
+  p.status.ko { background: #fde6e6; color: #a32122; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .tile, figure { background: #ffffff; border: 1px solid rgba(11, 11, 11, 0.10); border-radius: 8px; }
+  .tile { padding: 14px 16px; }
+  .label { color: #666666; font-size: 13px; }
+  .value { font-size: 26px; font-weight: 600; margin: 2px 0; }
+  .delta { font-size: 13px; }
+  .delta span { color: #666666; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 12px; }
+  figure { margin: 0; padding: 8px 8px 12px; }
+  figure img { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 13px; padding: 0 12px; }
+  a { color: #1b64be; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+</style></head>
+<body><main>
+<h1>Card payments report, November 2026</h1>
+<p class="sub">Fictional bank, synthetic data. Period 2025-06-01 to 2026-11-30.
+Read next: <a href="executive_summary.md">executive summary</a> ·
+<a href="data_quality_report.md">data quality report</a> · <a href="monthly_report.xlsx">Excel report</a></p>
+<p class="status ok">✓ 11 of 11 model controls passed: every figure below ties out.</p>
+<div class="tiles"><div class="tile"><div class="label">Card spend</div><div class="value">937,499 EUR</div><div class="delta">▼ 1.0% <span>on previous month</span></div></div><div class="tile"><div class="label">Active customers</div><div class="value">4,447</div><div class="delta">→ 0.0% <span>on previous month</span></div></div><div class="tile"><div class="label">Fee income</div><div class="value">4,319 EUR</div><div class="delta">▲ 0.9% <span>on previous month</span></div></div><div class="tile"><div class="label">Dispute rate</div><div class="value">0.69%</div><div class="delta">1.15% <span>previous month</span></div></div></div>
+<div class="grid"><figure><img src="charts/spend_trend.png" alt="spend trend"><figcaption><a href="tables/kpi_monthly.csv">Data behind this chart (CSV)</a></figcaption></figure><figure><img src="charts/dispute_monitoring.png" alt="dispute monitoring"><figcaption><a href="tables/dispute_monitoring.csv">Data behind this chart (CSV)</a></figcaption></figure><figure><img src="charts/fee_variance.png" alt="fee variance"><figcaption><a href="tables/fee_variance.csv">Data behind this chart (CSV)</a></figcaption></figure><figure><img src="charts/reconciliation_breaks.png" alt="reconciliation breaks"><figcaption><a href="tables/recon_breaks.csv">Data behind this chart (CSV)</a></figcaption></figure><figure><img src="charts/ab_test.png" alt="ab test"><figcaption><a href="statistics_report.md">Full test results</a></figcaption></figure><figure><img src="charts/cohort_retention.png" alt="cohort retention"><figcaption><a href="tables/cohort_retention.csv">Data behind this chart (CSV)</a></figcaption></figure></div>
+</main></body></html>
