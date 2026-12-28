@@ -1,0 +1,73 @@
+period,month_start,team,source,file_expected,due_date,status,days_late,received_on,file_name,rows,version,refused_files,last_refusal,stored_as
+2025-06,2025-06-01,Card Operations,processor,Processor settlement file,2025-07-05,ON_TIME,0,2025-07-02,settlement_2025-06.csv,10475,1,0,,2_accepted/processor/2025-06/settlement_2025-06.csv
+2025-06,2025-06-01,Core Banking Operations,core_ledger,Ledger extract,2025-07-05,ON_TIME,0,2025-07-01,ledger_extract_2025-06.csv,11910,1,0,,2_accepted/core_ledger/2025-06/ledger_extract_2025-06.csv
+2025-06,2025-06-01,Customer Data,crm,Customer export,2025-07-05,ON_TIME,0,2025-07-02,customers_export_2025-06.csv,4598,1,0,,2_accepted/crm/2025-06/customers_export_2025-06.csv
+2025-06,2025-06-01,Finance Controlling,budget,Fee budget,2025-07-05,ON_TIME,0,2025-07-03,Fee budget 2025-06.xlsx,3,1,0,,2_accepted/budget/2025-06/Fee budget 2025-06.xlsx
+2025-07,2025-07-01,Card Operations,processor,Processor settlement file,2025-08-05,ON_TIME,0,2025-08-02,settlement_2025-07.csv,11932,1,0,,2_accepted/processor/2025-07/settlement_2025-07.csv
+2025-07,2025-07-01,Core Banking Operations,core_ledger,Ledger extract,2025-08-05,ON_TIME,0,2025-08-01,ledger_extract_2025-07.csv,13511,1,0,,2_accepted/core_ledger/2025-07/ledger_extract_2025-07.csv
+2025-07,2025-07-01,Customer Data,crm,Customer export,2025-08-05,ON_TIME,0,2025-08-02,customers_export_2025-07.csv,4815,1,0,,2_accepted/crm/2025-07/customers_export_2025-07.csv
+2025-07,2025-07-01,Finance Controlling,budget,Fee budget,2025-08-05,ON_TIME,0,2025-08-03,Fee budget 2025-07.xlsx,3,1,0,,2_accepted/budget/2025-07/Fee budget 2025-07.xlsx
+2025-08,2025-08-01,Card Operations,processor,Processor settlement file,2025-09-05,ON_TIME,0,2025-09-02,settlement_2025-08.csv,12283,1,0,,2_accepted/processor/2025-08/settlement_2025-08.csv
+2025-08,2025-08-01,Core Banking Operations,core_ledger,Ledger extract,2025-09-05,ON_TIME,0,2025-09-01,ledger_extract_2025-08.csv,13933,1,0,,2_accepted/core_ledger/2025-08/ledger_extract_2025-08.csv
+2025-08,2025-08-01,Customer Data,crm,Customer export,2025-09-05,ON_TIME,0,2025-09-02,customers_export_2025-08.csv,5025,1,0,,2_accepted/crm/2025-08/customers_export_2025-08.csv
+2025-08,2025-08-01,Finance Controlling,budget,Fee budget,2025-09-05,ON_TIME,0,2025-09-03,Fee budget 2025-08.xlsx,3,1,0,,2_accepted/budget/2025-08/Fee budget 2025-08.xlsx
+2025-09,2025-09-01,Card Operations,processor,Processor settlement file,2025-10-05,ON_TIME,0,2025-10-02,settlement_2025-09.csv,12032,1,0,,2_accepted/processor/2025-09/settlement_2025-09.csv
+2025-09,2025-09-01,Core Banking Operations,core_ledger,Ledger extract,2025-10-05,ON_TIME,0,2025-10-01,ledger_extract_2025-09.csv,13653,1,0,,2_accepted/core_ledger/2025-09/ledger_extract_2025-09.csv
+2025-09,2025-09-01,Customer Data,crm,Customer export,2025-10-05,ON_TIME,0,2025-10-02,customers_export_2025-09.csv,5214,1,0,,2_accepted/crm/2025-09/customers_export_2025-09.csv
+2025-09,2025-09-01,Finance Controlling,budget,Fee budget,2025-10-05,ON_TIME,0,2025-10-03,Fee budget 2025-09.xlsx,3,1,0,,2_accepted/budget/2025-09/Fee budget 2025-09.xlsx
+2025-10,2025-10-01,Card Operations,processor,Processor settlement file,2025-11-05,ON_TIME,0,2025-11-02,settlement_2025-10.csv,12176,1,0,,2_accepted/processor/2025-10/settlement_2025-10.csv
+2025-10,2025-10-01,Core Banking Operations,core_ledger,Ledger extract,2025-11-05,ON_TIME,0,2025-11-01,ledger_extract_2025-10.csv,13769,1,0,,2_accepted/core_ledger/2025-10/ledger_extract_2025-10.csv
+2025-10,2025-10-01,Customer Data,crm,Customer export,2025-11-05,ON_TIME,0,2025-11-02,customers_export_2025-10.csv,5433,1,0,,2_accepted/crm/2025-10/customers_export_2025-10.csv
+2025-10,2025-10-01,Finance Controlling,budget,Fee budget,2025-11-05,ON_TIME,0,2025-11-03,Fee budget 2025-10.xlsx,3,1,0,,2_accepted/budget/2025-10/Fee budget 2025-10.xlsx
+2025-11,2025-11-01,Card Operations,processor,Processor settlement file,2025-12-05,ON_TIME,0,2025-12-02,settlement_2025-11.csv,12660,1,0,,2_accepted/processor/2025-11/settlement_2025-11.csv
+2025-11,2025-11-01,Core Banking Operations,core_ledger,Ledger extract,2025-12-05,ON_TIME,0,2025-12-01,ledger_extract_2025-11.csv,14394,1,0,,2_accepted/core_ledger/2025-11/ledger_extract_2025-11.csv
+2025-11,2025-11-01,Customer Data,crm,Customer export,2025-12-05,ON_TIME,0,2025-12-02,customers_export_2025-11.csv,5629,1,0,,2_accepted/crm/2025-11/customers_export_2025-11.csv
+2025-11,2025-11-01,Finance Controlling,budget,Fee budget,2025-12-05,ON_TIME,0,2025-12-03,Fee budget 2025-11.xlsx,3,1,0,,2_accepted/budget/2025-11/Fee budget 2025-11.xlsx
+2025-12,2025-12-01,Card Operations,processor,Processor settlement file,2026-01-05,ON_TIME,0,2026-01-02,settlement_2025-12.csv,16417,1,0,,2_accepted/processor/2025-12/settlement_2025-12.csv
+2025-12,2025-12-01,Core Banking Operations,core_ledger,Ledger extract,2026-01-05,ON_TIME,0,2026-01-01,ledger_extract_2025-12.csv,18660,1,0,,2_accepted/core_ledger/2025-12/ledger_extract_2025-12.csv
+2025-12,2025-12-01,Customer Data,crm,Customer export,2026-01-05,ON_TIME,0,2026-01-02,customers_export_2025-12.csv,5857,1,0,,2_accepted/crm/2025-12/customers_export_2025-12.csv
+2025-12,2025-12-01,Finance Controlling,budget,Fee budget,2026-01-05,ON_TIME,0,2026-01-03,Fee budget 2025-12.xlsx,3,1,0,,2_accepted/budget/2025-12/Fee budget 2025-12.xlsx
+2026-01,2026-01-01,Card Operations,processor,Processor settlement file,2026-02-05,ON_TIME,0,2026-02-02,settlement_2026-01.csv,12350,1,0,,2_accepted/processor/2026-01/settlement_2026-01.csv
+2026-01,2026-01-01,Core Banking Operations,core_ledger,Ledger extract,2026-02-05,ON_TIME,0,2026-02-01,ledger_extract_2026-01.csv,13995,1,0,,2_accepted/core_ledger/2026-01/ledger_extract_2026-01.csv
+2026-01,2026-01-01,Customer Data,crm,Customer export,2026-02-05,ON_TIME,0,2026-02-02,customers_export_2026-01.csv,6058,1,0,,2_accepted/crm/2026-01/customers_export_2026-01.csv
+2026-01,2026-01-01,Finance Controlling,budget,Fee budget,2026-02-05,ON_TIME,0,2026-02-03,Fee budget 2026-01.xlsx,3,1,0,,2_accepted/budget/2026-01/Fee budget 2026-01.xlsx
+2026-02,2026-02-01,Card Operations,processor,Processor settlement file,2026-03-05,RECEIVED_LATE,4,2026-03-09,settlement_2026-02.csv,13650,1,0,,2_accepted/processor/2026-02/settlement_2026-02.csv
+2026-02,2026-02-01,Core Banking Operations,core_ledger,Ledger extract,2026-03-05,ON_TIME,0,2026-03-01,ledger_extract_2026-02.csv,15580,1,0,,2_accepted/core_ledger/2026-02/ledger_extract_2026-02.csv
+2026-02,2026-02-01,Customer Data,crm,Customer export,2026-03-05,ON_TIME,0,2026-03-02,customers_export_2026-02.csv,6246,1,0,,2_accepted/crm/2026-02/customers_export_2026-02.csv
+2026-02,2026-02-01,Finance Controlling,budget,Fee budget,2026-03-05,ON_TIME,0,2026-03-03,Fee budget 2026-02.xlsx,3,1,0,,2_accepted/budget/2026-02/Fee budget 2026-02.xlsx
+2026-03,2026-03-01,Card Operations,processor,Processor settlement file,2026-04-05,ON_TIME,0,2026-04-02,settlement_2026-03.csv,14251,1,0,,2_accepted/processor/2026-03/settlement_2026-03.csv
+2026-03,2026-03-01,Core Banking Operations,core_ledger,Ledger extract,2026-04-05,ON_TIME,0,2026-04-01,ledger_extract_2026-03.csv,16192,1,0,,2_accepted/core_ledger/2026-03/ledger_extract_2026-03.csv
+2026-03,2026-03-01,Customer Data,crm,Customer export,2026-04-05,ON_TIME,0,2026-04-02,customers_export_2026-03.csv,6460,1,0,,2_accepted/crm/2026-03/customers_export_2026-03.csv
+2026-03,2026-03-01,Finance Controlling,budget,Fee budget,2026-04-05,ON_TIME,0,2026-04-03,Fee budget 2026-03.xlsx,3,1,0,,2_accepted/budget/2026-03/Fee budget 2026-03.xlsx
+2026-04,2026-04-01,Card Operations,processor,Processor settlement file,2026-05-05,ON_TIME,0,2026-05-02,settlement_2026-04.csv,14636,1,0,,2_accepted/processor/2026-04/settlement_2026-04.csv
+2026-04,2026-04-01,Core Banking Operations,core_ledger,Ledger extract,2026-05-05,ON_TIME,0,2026-05-01,ledger_extract_2026-04.csv,16689,1,0,,2_accepted/core_ledger/2026-04/ledger_extract_2026-04.csv
+2026-04,2026-04-01,Customer Data,crm,Customer export,2026-05-05,ON_TIME,0,2026-05-02,customers_export_2026-04.csv,6693,1,0,,2_accepted/crm/2026-04/customers_export_2026-04.csv
+2026-04,2026-04-01,Finance Controlling,budget,Fee budget,2026-05-05,ON_TIME,0,2026-05-03,Fee budget 2026-04.xlsx,3,1,0,,2_accepted/budget/2026-04/Fee budget 2026-04.xlsx
+2026-05,2026-05-01,Card Operations,processor,Processor settlement file,2026-06-05,ON_TIME,0,2026-06-02,settlement_2026-05.csv,14955,1,0,,2_accepted/processor/2026-05/settlement_2026-05.csv
+2026-05,2026-05-01,Core Banking Operations,core_ledger,Ledger extract,2026-06-05,ON_TIME,0,2026-06-01,ledger_extract_2026-05.csv,17006,1,0,,2_accepted/core_ledger/2026-05/ledger_extract_2026-05.csv
+2026-05,2026-05-01,Customer Data,crm,Customer export,2026-06-05,ON_TIME,0,2026-06-02,customers_export_2026-05.csv,6906,1,0,,2_accepted/crm/2026-05/customers_export_2026-05.csv
+2026-05,2026-05-01,Finance Controlling,budget,Fee budget,2026-06-05,ON_TIME,0,2026-06-03,Fee budget 2026-05.xlsx,3,1,0,,2_accepted/budget/2026-05/Fee budget 2026-05.xlsx
+2026-06,2026-06-01,Card Operations,processor,Processor settlement file,2026-07-05,ON_TIME,0,2026-07-02,settlement_2026-06.csv,15509,1,0,,2_accepted/processor/2026-06/settlement_2026-06.csv
+2026-06,2026-06-01,Core Banking Operations,core_ledger,Ledger extract,2026-07-05,ON_TIME,0,2026-07-01,ledger_extract_2026-06.csv,17670,1,0,,2_accepted/core_ledger/2026-06/ledger_extract_2026-06.csv
+2026-06,2026-06-01,Customer Data,crm,Customer export,2026-07-05,ON_TIME,0,2026-07-02,customers_export_2026-06.csv,7111,1,0,,2_accepted/crm/2026-06/customers_export_2026-06.csv
+2026-06,2026-06-01,Finance Controlling,budget,Fee budget,2026-07-05,ON_TIME,0,2026-07-03,Fee budget 2026-06.xlsx,3,1,0,,2_accepted/budget/2026-06/Fee budget 2026-06.xlsx
+2026-07,2026-07-01,Card Operations,processor,Processor settlement file,2026-08-05,ON_TIME,0,2026-08-02,settlement_2026-07.csv,17717,1,0,,2_accepted/processor/2026-07/settlement_2026-07.csv
+2026-07,2026-07-01,Core Banking Operations,core_ledger,Ledger extract,2026-08-05,ON_TIME,0,2026-08-01,ledger_extract_2026-07.csv,19844,1,0,,2_accepted/core_ledger/2026-07/ledger_extract_2026-07.csv
+2026-07,2026-07-01,Customer Data,crm,Customer export,2026-08-05,ON_TIME,0,2026-08-02,customers_export_2026-07.csv,7344,1,0,,2_accepted/crm/2026-07/customers_export_2026-07.csv
+2026-07,2026-07-01,Finance Controlling,budget,Fee budget,2026-08-05,ON_TIME,0,2026-08-03,Fee budget 2026-07.xlsx,3,1,0,,2_accepted/budget/2026-07/Fee budget 2026-07.xlsx
+2026-08,2026-08-01,Card Operations,processor,Processor settlement file,2026-09-05,ON_TIME,0,2026-09-02,settlement_2026-08.csv,18252,1,0,,2_accepted/processor/2026-08/settlement_2026-08.csv
+2026-08,2026-08-01,Core Banking Operations,core_ledger,Ledger extract,2026-09-05,ON_TIME,0,2026-09-01,ledger_extract_2026-08.csv,20472,1,0,,2_accepted/core_ledger/2026-08/ledger_extract_2026-08.csv
+2026-08,2026-08-01,Customer Data,crm,Customer export,2026-09-05,ON_TIME,0,2026-09-02,customers_export_2026-08.csv,7569,1,0,,2_accepted/crm/2026-08/customers_export_2026-08.csv
+2026-08,2026-08-01,Finance Controlling,budget,Fee budget,2026-09-05,RECEIVED_LATE,2,2026-09-07,Fee budget 2026-08.xlsx,3,1,0,,2_accepted/budget/2026-08/Fee budget 2026-08.xlsx
+2026-09,2026-09-01,Card Operations,processor,Processor settlement file,2026-10-05,ON_TIME,0,2026-10-02,settlement_2026-09.csv,16938,1,0,,2_accepted/processor/2026-09/settlement_2026-09.csv
+2026-09,2026-09-01,Core Banking Operations,core_ledger,Ledger extract,2026-10-05,ON_TIME,0,2026-10-01,ledger_extract_2026-09.csv,18998,1,0,,2_accepted/core_ledger/2026-09/ledger_extract_2026-09.csv
+2026-09,2026-09-01,Customer Data,crm,Customer export,2026-10-05,ON_TIME,0,2026-10-02,customers_export_2026-09.csv,7766,1,0,,2_accepted/crm/2026-09/customers_export_2026-09.csv
+2026-09,2026-09-01,Finance Controlling,budget,Fee budget,2026-10-05,ON_TIME,0,2026-10-03,Fee budget 2026-09.xlsx,3,1,0,,2_accepted/budget/2026-09/Fee budget 2026-09.xlsx
+2026-10,2026-10-01,Card Operations,processor,Processor settlement file,2026-11-05,ON_TIME,0,2026-11-02,settlement_2026-10.csv,17526,1,0,,2_accepted/processor/2026-10/settlement_2026-10.csv
+2026-10,2026-10-01,Core Banking Operations,core_ledger,Ledger extract,2026-11-05,ON_TIME,0,2026-11-01,ledger_extract_2026-10.csv,19677,1,0,,2_accepted/core_ledger/2026-10/ledger_extract_2026-10.csv
+2026-10,2026-10-01,Customer Data,crm,Customer export,2026-11-05,ON_TIME,0,2026-11-02,customers_export_2026-10.csv,8000,1,0,,2_accepted/crm/2026-10/customers_export_2026-10.csv
+2026-10,2026-10-01,Finance Controlling,budget,Fee budget,2026-11-05,ON_TIME,0,2026-11-03,Fee budget 2026-10.xlsx,3,1,0,,2_accepted/budget/2026-10/Fee budget 2026-10.xlsx
+2026-11,2026-11-01,Card Operations,processor,Processor settlement file,2026-12-05,ON_TIME,0,2026-12-03,settlement_2026-11_corrected.csv,17283,1,1,"2026-12-02: The name of the file says November 2026, but its rows are dated October 2026.",2_accepted/processor/2026-11/settlement_2026-11_corrected.csv
+2026-11,2026-11-01,Core Banking Operations,core_ledger,Ledger extract,2026-12-05,ON_TIME,0,2026-12-01,export (3).csv,19459,1,0,,2_accepted/core_ledger/2026-11/export (3).csv
+2026-11,2026-11-01,Customer Data,crm,Customer export,2026-12-05,ON_TIME,0,2026-12-01,Customers nov.xlsx,8000,1,1,2026-12-07: A column is missing: branch_code.,2_accepted/crm/2026-11/Customers nov.xlsx
+2026-11,2026-11-01,Finance Controlling,budget,Fee budget,2026-12-05,LATE,3,,,,,2,"2026-12-04: The headers were changed. Expected and not found: month_start, budget_transactions, budget_fee_per_transaction_eur. Found instead: Mois, Nb transactions budget, Frais par transaction (EUR).",

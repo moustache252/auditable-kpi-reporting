@@ -2,7 +2,9 @@
 
 Every number written here is read from the warehouse. Nothing is typed by hand.
 """
+import shutil
 from datetime import datetime
+from html import escape
 
 import matplotlib
 
@@ -13,7 +15,7 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.ticker import FuncFormatter
 from openpyxl.styles import Font
 
-from . import config
+from . import config, intake
 
 # One palette for every chart: two series colours, one alert colour, quiet axes.
 BLUE, ORANGE = "#257de0", "#f47230"
@@ -30,7 +32,9 @@ plt.rcParams.update({
 })
 
 TABLES = ["kpi_monthly", "kpi_branch_monthly", "cohort_retention", "recon_monthly", "recon_breaks",
-          "fee_variance", "dispute_monitoring", "dq_results"]
+          "fee_variance", "dispute_monitoring", "dq_results",
+          "file_register", "delivery_status", "kpi_sources",
+          "answer_missing_files", "answer_system_gap", "answer_kpi_movers"]
 
 
 def eur(value, decimals=0) -> str:
@@ -128,8 +132,12 @@ def chart_fee_variance(con) -> None:
         FROM fee_variance WHERE year(month_start) = year(CAST(? AS DATE)) GROUP BY 1 ORDER BY 1""",
                     [config.FEE_CHANGE_DATE]).df().astype(
         {"volume": float, "rate": float, "total": float})
-    fig, ax = _figure("Since July: more fee per transaction, fewer transactions than budgeted",
-                      "Fee income against budget, EUR per month in 2026. Volume effect + rate / mix effect = total variance.")
+    latest = con.execute("SELECT MAX(month_start) FROM kpi_monthly").fetchone()[0]
+    # One line of subtitle fits about 105 characters: the sentence is shortened when a month of budget is missing.
+    subtitle = ("Fee income against budget, EUR per month in 2026. Volume effect + rate / mix effect = total variance."
+                if v["month_start"].max().date() >= latest else
+                f"Fee income against budget, EUR per month in 2026. Volume + rate / mix = total. No {latest:%B} budget yet.")
+    fig, ax = _figure("Since July: more fee per transaction, fewer transactions than budgeted", subtitle)
     x = range(len(v))
     ax.bar(x, v["volume"], width=0.6, color=BLUE, edgecolor="white", linewidth=2, label="Volume effect")
     bottom = [vol if (vol > 0) == (rate > 0) else 0 for vol, rate in zip(v["volume"], v["rate"])]
@@ -233,7 +241,9 @@ def export_tables(con) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     for table in TABLES:
         columns = "* EXCLUDE (run_at)" if table == "dq_results" else "*"
-        con.execute(f"COPY (SELECT {columns} FROM {table}) TO '{(folder / (table + '.csv')).as_posix()}' (HEADER)")
+        con.execute(f"COPY (SELECT {columns} FROM {table} ORDER BY ALL) "
+                    f"TO '{(folder / (table + '.csv')).as_posix()}' (HEADER)")
+    shutil.copyfile(config.DROP / config.DROP_RUN_LOG, folder / "run_log.csv")
 
 
 def excel_report(con) -> None:
@@ -246,6 +256,18 @@ def excel_report(con) -> None:
         "Reconciliation": "SELECT * FROM recon_monthly ORDER BY month_start",
         "Breaks to investigate": "SELECT * FROM recon_breaks ORDER BY break_type, txn_ref",
         "Data quality": "SELECT check_id, kind, description, findings, status, action FROM dq_results ORDER BY check_id",
+        "Files of the month": """SELECT team, file_expected, due_date, status, days_late, received_on, file_name, rows,
+                                        refused_files, last_refusal
+                                 FROM delivery_status WHERE period = (SELECT MAX(period) FROM delivery_status) ORDER BY team""",
+        "File register": """SELECT received_on, file_name, team, period, rows, status, reason_code, reason, version,
+                                   recognised_by, stored_as, sha256
+                            FROM file_register ORDER BY received_at, file_name""",
+        "Where figures come from": """SELECT indicator, month_start, team, file_expected, is_received, file_name,
+                                             received_on, rows, sha256
+                                      FROM kpi_sources ORDER BY position, team""",
+        "Q1 missing files": "SELECT * FROM answer_missing_files ORDER BY period DESC, days_late DESC, team",
+        "Q2 gap between systems": "SELECT * FROM answer_system_gap ORDER BY ABS(effect_on_difference_eur) DESC",
+        "Q3 biggest movers": "SELECT * FROM answer_kpi_movers ORDER BY rank_by_change, kpi",
     }
     path = config.OUTPUT / "monthly_report.xlsx"
     with pd.ExcelWriter(path, engine="openpyxl") as writer:
@@ -271,12 +293,56 @@ def excel_report(con) -> None:
                     for cell in cells[1:]:
                         cell.number_format = number_format
         writer.book.properties.created = writer.book.properties.modified = datetime(2026, 12, 1)
+    intake.fixed_zip(path)
 
 
 # ---------------------------------------------------------------- written summaries
-def _facts(con, stats) -> dict:
+def _files(con, context) -> dict:
+    """What the report says about the drop folder, read from the register and the delivery calendar."""
+    one = lambda sql, params=None: con.execute(sql, params).fetchone()
+    collected = one("SELECT MAX(period) FROM delivery_status")[0]
+    register = con.execute("SELECT * FROM file_register ORDER BY received_at, file_name").df()
+    window_start = pd.Timestamp(intake.month_end(collected)) + pd.Timedelta(days=1)
+    refused = register[(register["status"] == "REFUSED") & (register["received_on"] >= window_start)].copy()
+    accepted = register[register["status"] == "ACCEPTED"]
+
+    def next_step(r):
+        if r["reason_code"] == "DUPLICATE":
+            return "Nothing to do: the first copy is in the report"
+        if not isinstance(r["source"], str):
+            return "Not one of the files the report expects"
+        meant = intake.intended_period({"period": r["period"] if isinstance(r["period"], str) else "",
+                                        "reason_code": r["reason_code"], "received_on": r["received_on"].date().isoformat()})
+        same = accepted[(accepted["source"] == r["source"]) & (accepted["period"] == meant)]
+        later = same[same["received_at"] >= r["received_at"]]
+        if len(later):
+            return f"Fixed: a correct file was accepted on {_day(later['received_on'].iloc[0])}"
+        if len(same):
+            return f"The file accepted on {_day(same['received_on'].iloc[-1])} stays in use"
+        return "Still waiting for a correct file"
+
+    refused["next_step"] = [next_step(r) for _, r in refused.iterrows()] if len(refused) else []
+    return {
+        "now": context["now"], "simulated": context["simulated"], "run_log": context["run_log"],
+        "collected": collected,
+        "deliveries": con.execute("SELECT * FROM delivery_status WHERE period = ? ORDER BY team", [collected]).df(),
+        "missing": con.execute("SELECT * FROM answer_missing_files ORDER BY period DESC, days_late DESC, team").df(),
+        "refused": refused,
+        "refused_ever": int((register["status"] == "REFUSED").sum()),
+        "files_loaded": one("SELECT COUNT(*) FROM files_loaded")[0],
+        "sources": con.execute("SELECT * FROM kpi_sources ORDER BY position, team").df(),
+        "gap": con.execute("SELECT * FROM answer_system_gap ORDER BY ABS(effect_on_difference_eur) DESC, break_type").df(),
+        "gap_month": con.execute("""SELECT * FROM recon_monthly
+                                    WHERE month_start = (SELECT MAX(month_start) FROM kpi_monthly)""").df().iloc[0],
+        "movers": con.execute("SELECT * FROM answer_kpi_movers ORDER BY rank_by_change, kpi").df(),
+        "budget_through": one("SELECT strftime(MAX(month_start), '%Y-%m') FROM stg_budget")[0],
+    }
+
+
+def _facts(con, stats, context) -> dict:
     """Every figure quoted in the summaries, read once from the warehouse."""
     one = lambda sql, params=None: con.execute(sql, params).fetchone()
+    period = one("SELECT strftime(period_start, '%Y-%m-%d'), strftime(period_end, '%Y-%m-%d') FROM run_params")
     k = con.execute("SELECT * FROM kpi_monthly ORDER BY month_start").df()
     last, first = k.iloc[-1], k.iloc[0]
     breaks = con.execute("SELECT break_type, COUNT(*) AS n, SUM(difference_eur) AS net FROM recon_breaks GROUP BY 1").df()
@@ -285,8 +351,9 @@ def _facts(con, stats) -> dict:
                            FROM dispute_monitoring WHERE is_anomaly ORDER BY month_start""").df()
     after = one("""SELECT dispute_rate FROM dispute_monitoring WHERE merchant_category = 'Online marketplaces'
                    AND month_start = (SELECT MAX(month_start) FROM dispute_monitoring)""")[0]
-    variance = one("""SELECT SUM(total_variance_eur), SUM(volume_effect_eur), SUM(rate_mix_effect_eur),
-                             SUM(budget_fee_eur), SUM(actual_fee_eur)
+    variance = one("""SELECT COALESCE(SUM(total_variance_eur), 0), COALESCE(SUM(volume_effect_eur), 0),
+                             COALESCE(SUM(rate_mix_effect_eur), 0), COALESCE(SUM(budget_fee_eur), 0),
+                             COALESCE(SUM(actual_fee_eur), 0), MAX(month_start)
                       FROM fee_variance WHERE month_start >= CAST(? AS DATE)""", [config.FEE_CHANGE_DATE])
     atm = one("""
         WITH paid AS (
@@ -298,15 +365,43 @@ def _facts(con, stats) -> dict:
                AVG(100.0 * withdrawals / k.active_customers) FILTER (WHERE month_start >= CAST($1 AS DATE))
         FROM paid JOIN kpi_monthly k USING (month_start)""", [config.FEE_CHANGE_DATE])
     return {
+        **_files(con, context),
+        "period_start": period[0], "period_end": period[1], "through": period[1][:7],
         "k": k, "last": last, "first": first, "breaks": breaks, "spike": spike, "marketplaces_latest_rate": after,
         "card_payments": one(PAYMENTS_RECONCILED_SQL)[0],
-        "variance": dict(zip(["total", "volume", "rate", "budget", "actual"], map(float, variance))),
+        "variance": dict(zip(["total", "volume", "rate", "budget", "actual"], map(float, variance[:5]))),
+        "variance_through": variance[5],
         "atm_before": atm[0], "atm_after": atm[1],
         "retention_3m": one("""SELECT SUM(active_customers) * 1.0 / SUM(cohort_size) FROM cohort_retention
                                WHERE months_since_first_use = 3""")[0],
         "suppressed": one("SELECT COUNT(*) FILTER (WHERE is_suppressed), COUNT(*) FROM pub_activity_by_profile"),
         "ab": stats["ab_test"], "reg": stats["regression"],
     }
+
+
+def _day(value) -> str:
+    return f"{value:%d %b %Y}".lstrip("0")
+
+
+def _inputs_paragraph(f) -> str:
+    """One paragraph on the files behind the report: when it was updated, what is in, what is missing."""
+    d = f["deliveries"]
+    received = int(d["status"].isin(["ON_TIME", "RECEIVED_LATE"]).sum())
+    late = f["missing"][f["missing"]["status"] == "LATE"]
+    text = (f"**Inputs.** Last update: {f['now'].day} {f['now']:%B %Y at %H:%M}"
+            f"{' (simulated date)' if f['simulated'] else ''}. "
+            f"The report is built from {f['files_loaded']} accepted files: one per team and month, and only the latest customer export. "
+            f"{intake.month_label(f['collected'])}: {received} of {len(d)} files accepted. ")
+    if len(late):
+        text += "Late: " + "; ".join(
+            f"{r['team']} ({r['file_expected']} of {intake.month_label(r['period'])}, {r['days_late']} days)"
+            for _, r in late.iterrows()) + ". "
+    else:
+        text += "No file is late. "
+    if len(f["refused"]):
+        text += (f"{len(f['refused'])} files were refused since {_day(f['refused']['received_on'].min())}, each with "
+                 "a written reason (`output/tables/file_register.csv`).")
+    return text
 
 
 def executive_summary(f) -> str:
@@ -317,8 +412,10 @@ def executive_summary(f) -> str:
     lines = [
         "# Executive summary",
         "",
-        f"Card payments, {config.PERIOD_START} to {config.PERIOD_END}. Fictional bank, synthetic data. "
+        f"Card payments, {f['period_start']} to {f['period_end']}. Fictional bank, synthetic data. "
         "Every figure below is produced by the pipeline and can be traced to a table in `output/tables/`.",
+        "",
+        _inputs_paragraph(f),
         "",
         "## 1. The report now ties out to the cent, and it shows where the two systems disagree",
         "",
@@ -365,7 +462,10 @@ def executive_summary(f) -> str:
         "",
         "## 4. Fee income is close to budget, but two opposite effects hide behind the total",
         "",
-        f"Since the ATM fee change of {pd.Timestamp(config.FEE_CHANGE_DATE):%d %B %Y}, fee income is {eur(var['actual'])} "
+        f"Since the ATM fee change of {pd.Timestamp(config.FEE_CHANGE_DATE):%d %B %Y}"
+        + (f" and up to {f['variance_through']:%B %Y} (the budget of the following month has not been accepted yet)"
+           if f["budget_through"] < f["through"] else "")
+        + f", fee income is {eur(var['actual'])} "
         f"against a budget of {eur(var['budget'])} ({signed(var['total'])}). The fee earned per transaction is higher "
         f"than budgeted ({signed(var['rate'])}), while fewer transactions were made than budgeted ({signed(var['volume'])}). "
         f"Paid ATM withdrawals went from {f['atm_before']:.1f} to {f['atm_after']:.1f} per 100 active customers a month "
@@ -482,14 +582,164 @@ def statistics_report(f) -> str:
 
 
 # ---------------------------------------------------------------- dashboard page
-def dashboard(f, quality_results) -> None:
+STATUS_WORDS = {"ON_TIME": ("ok", "Received on time"), "RECEIVED_LATE": ("warn", "Received late"),
+                "WAITING": ("idle", "Waiting"), "LATE": ("ko", "Late")}
+
+
+def _chip(kind, text) -> str:
+    return f'<span class="chip {kind}">{escape(text)}</span>'
+
+
+def _html_table(headers, rows, numeric=(), nowrap=(), prose=()) -> str:
+    """numeric: right-aligned figures. nowrap: short labels kept on one line. prose: sentences, kept readable
+    on a narrow screen, where the table scrolls sideways instead of squeezing them."""
+    kind = lambda i: (' class="num"' if i in numeric else ' class="nw"' if i in nowrap
+                      else ' class="prose"' if i in prose else "")
+    cell = lambda tag, i, text: f"<{tag}{kind(i)}>{text}</{tag}>"
+    head = "".join(cell("th", i, h) for i, h in enumerate(headers))
+    body = "".join("<tr>" + "".join(cell("td", i, c) for i, c in enumerate(row)) + "</tr>" for row in rows)
+    return f'<div class="scroll"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+def _days(n) -> str:
+    return f"{int(n)} day{'s' if int(n) != 1 else ''}"
+
+
+def _change(x) -> str:
+    return "0.0%" if abs(x) < 0.0005 else f"{x:+.1%}"
+
+
+def _refusal(text) -> str:
+    """'2026-12-04: reason' as written in the delivery calendar, with the date in words."""
+    return f"on {_day(datetime.fromisoformat(text[:10]))}: {escape(text[12:])}"
+
+
+def _kpi_value(value, unit) -> str:
+    if unit == "EUR":
+        return eur(value, 2 if abs(value) < 1000 else 0)
+    return f"{value:.2%}" if unit == "rate" else f"{value:,.0f}"
+
+
+def _files_section(f) -> str:
+    """Who delivered, who did not, and what was refused, for the month being collected."""
+    rows = []
+    for _, r in f["deliveries"].iterrows():
+        kind, word = STATUS_WORDS[r["status"]]
+        if r["status"] == "LATE":
+            word = f"Late by {_days(r['days_late'])}"
+        elif r["status"] == "RECEIVED_LATE":
+            word = f"Received {_days(r['days_late'])} late"
+        got, refused = pd.notna(r["received_on"]), int(r["refused_files"])
+        other = " other" if got else ""
+        note = "" if not refused else (
+            f"1{other} file refused {_refusal(r['last_refusal'])}" if refused == 1 else
+            f"{refused}{other} files refused. Last one {_refusal(r['last_refusal'])}")
+        rows.append([escape(r["team"]), escape(r["file_expected"]), _chip(kind, word),
+                     f"<code>{escape(r['file_name'])}</code>" if got else "–", f"{int(r['rows']):,}" if got else "–",
+                     _day(r["received_on"]) if got else "–", note])
+    html = (f'<h2>Files for {intake.month_label(f["collected"])}</h2>'
+            f'<p class="sub">Each team drops one file a month in the drop folder. Due on {_day(f["deliveries"]["due_date"].iloc[0])}.</p>'
+            + _html_table(["Team", "File expected", "Status", "File received", "Rows", "Received", "Note"],
+                          rows, numeric=(4,), nowrap=(0, 1, 5), prose=(6,)))
+    older = f["missing"][~f["missing"]["is_month_being_collected"]]
+    if len(older):
+        html += '<p class="sub">Still missing from earlier months: ' + "; ".join(
+            f"{escape(r['team'])}, {escape(r['file_expected'])} of {intake.month_label(r['period'])} "
+            f"({_days(r['days_late'])} late)" for _, r in older.iterrows()) + ".</p>"
+    if len(f["refused"]):
+        refused = [[_day(r["received_on"]), f"<code>{escape(r['file_name'])}</code>",
+                    escape(r["team"]) if isinstance(r["team"], str) else "Not recognised",
+                    escape(r["reason"]), escape(r["next_step"])] for _, r in f["refused"].iterrows()]
+        html += (f'<h3>Files refused since {_day(f["refused"]["received_on"].min())}</h3>'
+                 '<p class="sub">A refused file is never loaded. It is moved aside with a note that says why.</p>'
+                 + _html_table(["Dropped on", "File", "Team", "Why it was refused", "What happened next"], refused,
+                               nowrap=(0, 2), prose=(3, 4)))
+    return html
+
+
+def _questions_section(f) -> str:
+    """Three questions anyone can ask, each answered from a table of the warehouse."""
+    month, through = intake.month_label(f["collected"]), intake.month_label(f["through"])
+    current = f["missing"][f["missing"]["is_month_being_collected"]]
+    if len(current):
+        items = []
+        for _, r in current.iterrows():
+            when = (f"{_days(r['days_late'])} late" if r["status"] == "LATE" else f"due on {_day(r['due_date'])}")
+            effect = (f"{month} cannot be published without it." if r["needed_to_publish"]
+                      else "The report is published without it; fee income against budget stops a month earlier.")
+            items.append(f"<li><strong>{escape(r['team'])}</strong>: {escape(r['file_expected'])}, {when}. {effect}</li>")
+        q1 = f"<p>{len(current)} of {len(f['deliveries'])} files of {month} are not in.</p><ul>{''.join(items)}</ul>"
+    else:
+        q1 = f"<p>None: the {len(f['deliveries'])} files of {month} are in.</p>"
+
+    g = f["gap_month"]
+    used = f["sources"][(f["sources"]["position"] == 5) & f["sources"]["is_received"]]
+    q2 = (f"<p>In {through} the ledger holds {eur(float(g['ledger_amount_eur']), 2)} of card payments and the processor "
+          f"{eur(float(g['processor_amount_eur']), 2)}: a gap of <strong>{signed(float(g['difference_eur']), 2)}</strong>, "
+          f"explained to the cent by {int(g['breaks'])} payments.</p>"
+          + _html_table(["Kind of break", "Payments", "Effect on the gap"],
+                        [[escape(r["what_it_is"]), f"{int(r['payments']):,}", signed(float(r["effect_on_difference_eur"]), 2)]
+                         for _, r in f["gap"].iterrows()], numeric=(1, 2))
+          + '<p class="src">Files compared: ' + " and ".join(
+              f"<code>{escape(r['file_name'])}</code> ({escape(r['team'])})" for _, r in used.iterrows()) + ".</p>")
+
+    m = f["movers"]
+    top = m.iloc[0]
+    q3 = (f"<p><strong>{escape(top['kpi'])}</strong>: {_change(top['relative_change'])} between "
+          f"{top['previous_month']:%B} and {top['month_start']:%B %Y}, from {_kpi_value(top['previous_value'], top['unit'])} "
+          f"to {_kpi_value(top['latest_value'], top['unit'])}.</p>"
+          + _html_table(["Indicator", f"{top['previous_month']:%b %Y}", f"{top['month_start']:%b %Y}", "Change"],
+                        [[escape(r["kpi"]), _kpi_value(r["previous_value"], r["unit"]),
+                          _kpi_value(r["latest_value"], r["unit"]), _change(r["relative_change"])]
+                         for _, r in m.iterrows()], numeric=(1, 2, 3)))
+    cards = [("Which team has not delivered its file this month?", q1, "answer_missing_files"),
+             ("Where does the gap between the two systems come from?", q2, "answer_system_gap"),
+             ("Which indicator moved the most since last month?", q3, "answer_kpi_movers")]
+    return ('<h2>Three questions, answered by the data</h2><div class="questions">' + "".join(
+        f'<section class="card{" wide" if i == 0 else ""}"><h3>{title}</h3>{body}'
+        f'<p class="src">Table: <code>{table}</code></p></section>'
+        for i, (title, body, table) in enumerate(cards)) + "</div>")
+
+
+def _sources_section(f) -> str:
+    rows = []
+    for _, r in f["sources"].iterrows():
+        if r["is_received"]:
+            rows.append([escape(r["indicator"]), escape(r["team"]), f"<code>{escape(r['file_name'])}</code>",
+                         intake.month_label(r["file_month"]), _day(r["received_on"]), f"{int(r['rows']):,}",
+                         f"<code>{r['sha256'][:12]}</code>"])
+        else:
+            rows.append([escape(r["indicator"]), escape(r["team"]), _chip("ko", "Not received"),
+                         f"{r['month_start']:%B %Y}", "–", "–", "–"])
+    return (f'<h2>Where each figure of {intake.month_label(f["through"])} comes from</h2>'
+            '<p class="sub">Read from the rows themselves: every row of the warehouse keeps the name of the accepted '
+            'file it came from. The fingerprint is the start of the SHA-256 of the file.</p>'
+            + _html_table(["Indicator", "Team", "File", "Month of the file", "Received", "Rows", "Fingerprint"],
+                          rows, numeric=(5,), nowrap=(1, 3, 4)))
+
+
+def _runs_section(f) -> str:
+    rows = [[_day(datetime.fromisoformat(r["run_date"])), r["files_found"], r["accepted"], r["refused"],
+             intake.month_label(r["report_through"]) or "nothing yet", r["deliveries_late"], escape(r["controls"])]
+            for r in f["run_log"][-7:][::-1]]
+    return ('<h2>Daily runs</h2><p class="sub">One line per day the automation ran, latest first.</p>'
+            + _html_table(["Run of", "Files found", "Accepted", "Refused", "Report published up to", "Files late",
+                           "Model controls"], rows, numeric=(1, 2, 3, 5), nowrap=(0, 4, 6)))
+
+
+def dashboard(f, quality_results, snapshot: bool = False) -> str:
+    """The page. snapshot=True gives the state of the files and of the figures without charts or links:
+    the replay keeps one per day."""
     last, prev = f["k"].iloc[-1], f["k"].iloc[-2]
     passed = sum(r["status"] == "PASS" for r in quality_results)
     controls = sum(r["kind"] == "MODEL" for r in quality_results)
+    ledger = f["sources"][f["sources"]["position"] == 1].iloc[0]
+    source = (f'<div class="src">From <code>{escape(ledger["file_name"])}</code>, {escape(ledger["team"])}, '
+              f'received {_day(ledger["received_on"])}</div>')
 
     def tile(label, value, change, note):
         return (f'<div class="tile"><div class="label">{label}</div><div class="value">{value}</div>'
-                f'<div class="delta">{change} <span>{note}</span></div></div>')
+                f'<div class="delta">{change} <span>{note}</span></div>{source}</div>')
 
     def arrow(x):
         if abs(x) < 0.0005:
@@ -504,9 +754,36 @@ def dashboard(f, quality_results) -> None:
              arrow(float(last["fee_income_eur"]) / float(prev["fee_income_eur"]) - 1), "on previous month"),
         tile("Dispute rate", f"{last['dispute_rate']:.2%}", f"{prev['dispute_rate']:.2%}", "previous month"),
     ])
-    status = (f'<p class="status ok">✓ {passed} of {controls} model controls passed: every figure below ties out.</p>'
+
+    d = f["deliveries"]
+    received = int(d["status"].isin(["ON_TIME", "RECEIVED_LATE"]).sum())
+    late = int((f["missing"]["status"] == "LATE").sum())
+    month = intake.month_label(f["collected"])
+    pills = [(f'<p class="status ok">✓ {passed} of {controls} model controls passed: every figure below ties out.</p>'
               if passed == controls else
-              f'<p class="status ko">✗ {passed} of {controls} model controls passed: do not use this report.</p>')
+              f'<p class="status ko">✗ {passed} of {controls} model controls passed: do not use this report.</p>'),
+             f'<p class="status {"ok" if received == len(d) else "idle"}">{received} of {len(d)} files of {month} accepted</p>',
+             (f'<p class="status ko">{late} file{"s" if late > 1 else ""} late</p>' if late
+              else '<p class="status ok">No file late</p>')]
+    if len(f["refused"]):
+        pills.append(f'<p class="status idle">{len(f["refused"])} files refused since '
+                     f'{_day(f["refused"]["received_on"].min())}</p>')
+
+    banners = []
+    if f["through"] < f["collected"]:
+        blocking = f["missing"][f["missing"]["needed_to_publish"]]
+        banners.append(f'<p class="banner"><strong>{month} is not published yet.</strong> The figures below stop at '
+                       f'{intake.month_label(f["through"])}. Waiting for: ' + "; ".join(
+                           f"{escape(r['team'])} ({escape(r['file_expected'])} of {intake.month_label(r['period'])})"
+                           for _, r in blocking.iterrows()) + ".</p>")
+    if f["budget_through"] < f["through"]:
+        banners.append('<p class="banner">Fee income against budget stops at '
+                       f'{intake.month_label(f["budget_through"])}: the fee budget of the following month has not been '
+                       'accepted. Every other figure is complete.</p>')
+    if snapshot:
+        banners.insert(0, f'<p class="banner">State of the report after the run of {intake.long_day(f["now"])}. '
+                          'One snapshot is kept per day by the replay; the charts are left out.</p>')
+
     charts = [("spend_trend", "kpi_monthly"), ("dispute_monitoring", "dispute_monitoring"),
               ("fee_variance", "fee_variance"), ("reconciliation_breaks", "recon_breaks"),
               ("ab_test", None), ("cohort_retention", "cohort_retention")]
@@ -515,6 +792,9 @@ def dashboard(f, quality_results) -> None:
         + (f'<figcaption><a href="tables/{table}.csv">Data behind this chart (CSV)</a></figcaption>' if table
            else '<figcaption><a href="statistics_report.md">Full test results</a></figcaption>')
         + "</figure>" for name, table in charts)
+    links = ('Read next: <a href="executive_summary.md">executive summary</a> · '
+             '<a href="data_quality_report.md">data quality report</a> · <a href="monthly_report.xlsx">Excel report</a> · '
+             '<a href="tables/file_register.csv">file register</a> · <a href="replay_log.md">the week, day by day</a>')
     html = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Card payments report</title>
@@ -522,18 +802,45 @@ def dashboard(f, quality_results) -> None:
   body {{ margin: 0; background: #f9f9f9; color: #191919; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }}
   main {{ max-width: 1120px; margin: 0 auto; padding: 32px 20px 56px; }}
   h1 {{ font-size: 24px; margin: 0 0 4px; }}
+  h2 {{ font-size: 18px; margin: 36px 0 4px; }}
+  h3 {{ font-size: 15px; margin: 20px 0 4px; }}
   p.sub {{ color: #666666; margin: 0 0 12px; }}
-  p.status {{ display: inline-block; margin: 0 0 16px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }}
-  p.status.ok {{ background: #e3f4e6; color: #17602a; }}
-  p.status.ko {{ background: #fde6e6; color: #a32122; }}
-  .tiles {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 20px; }}
-  .tile, figure {{ background: #ffffff; border: 1px solid rgba(11, 11, 11, 0.10); border-radius: 8px; }}
+  p.updated {{ margin: 0 0 12px; font-weight: 600; }}
+  p.updated span {{ color: #666666; font-weight: 400; }}
+  .pills {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }}
+  p.status {{ margin: 0; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }}
+  .ok {{ background: #e3f4e6; color: #17602a; }}
+  .ko {{ background: #fde6e6; color: #a32122; }}
+  .warn {{ background: #fdf0d5; color: #7a4b00; }}
+  .idle {{ background: #ececec; color: #444444; }}
+  p.banner {{ background: #fdf0d5; color: #4d3000; border-radius: 8px; padding: 10px 14px; margin: 0 0 12px; }}
+  .tiles {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 20px 0; }}
+  .tile, figure, .card, .scroll {{ background: #ffffff; border: 1px solid rgba(11, 11, 11, 0.10); border-radius: 8px; }}
   .tile {{ padding: 14px 16px; }}
   .label {{ color: #666666; font-size: 13px; }}
   .value {{ font-size: 26px; font-weight: 600; margin: 2px 0; }}
   .delta {{ font-size: 13px; }}
   .delta span {{ color: #666666; }}
-  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 12px; }}
+  .src {{ color: #666666; font-size: 12px; margin: 8px 0 0; overflow-wrap: anywhere; }}
+  code {{ font: 12px/1.4 ui-monospace, Consolas, monospace; background: #f1f1f1; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }}
+  .scroll {{ overflow-x: auto; }}
+  table {{ border-collapse: collapse; width: 100%; font-size: 13px; }}
+  th, td {{ text-align: left; padding: 8px 12px; border-bottom: 1px solid #ececec; vertical-align: top; }}
+  th {{ color: #666666; font-weight: 600; white-space: nowrap; }}
+  tr:last-child td {{ border-bottom: 0; }}
+  .num {{ text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+  .nw, table code {{ white-space: nowrap; }}
+  .prose {{ min-width: 230px; }}
+  .chip {{ display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }}
+  .questions {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 12px; margin-top: 12px; }}
+  .card {{ padding: 14px 16px; min-width: 0; }}
+  .card.wide {{ grid-column: 1 / -1; }}
+  .card h3 {{ margin: 0 0 8px; font-size: 15px; }}
+  .card p {{ margin: 0 0 10px; }}
+  .card ul {{ margin: 0 0 10px; padding-left: 18px; }}
+  .card .scroll {{ border: 0; }}
+  .card th, .card td {{ padding: 6px 8px 6px 0; }}
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 12px; margin-top: 12px; }}
   figure {{ margin: 0; padding: 8px 8px 12px; }}
   figure img {{ width: 100%; height: auto; display: block; }}
   figcaption {{ font-size: 13px; padding: 0 12px; }}
@@ -542,18 +849,28 @@ def dashboard(f, quality_results) -> None:
 </style></head>
 <body><main>
 <h1>Card payments report, {last['month_start']:%B %Y}</h1>
-<p class="sub">Fictional bank, synthetic data. Period {config.PERIOD_START} to {config.PERIOD_END}.
-Read next: <a href="executive_summary.md">executive summary</a> ·
-<a href="data_quality_report.md">data quality report</a> · <a href="monthly_report.xlsx">Excel report</a></p>
-{status}
+<p class="sub">Fictional bank, synthetic data. Figures from {f['period_start']} to {f['period_end']}.
+{'' if snapshot else links}</p>
+<p class="updated">Last update: {intake.long_day(f['now'])} at {f['now']:%H:%M}
+<span>· {'simulated date, set by the replay' if f['simulated'] else 'date of the run'} · built from {f['files_loaded']} accepted files</span></p>
+<div class="pills">{''.join(pills)}</div>
+{''.join(banners)}
+{_files_section(f)}
+<h2>The figures of {last['month_start']:%B %Y}</h2>
 <div class="tiles">{tiles}</div>
-<div class="grid">{cards}</div>
+{_questions_section(f)}
+{'' if snapshot else '<h2>Charts</h2><div class="grid">' + cards + '</div>'}
+{_sources_section(f)}
+{_runs_section(f)}
 </main></body></html>
 """
-    (config.OUTPUT / "dashboard.html").write_text(html, encoding="utf-8")
+    if not snapshot:
+        (config.OUTPUT / "dashboard.html").write_text(html, encoding="utf-8")
+    return html
 
 
-def run(con, stats, quality_results) -> dict:
+def run(con, stats, quality_results, context) -> dict:
+    """context: when the run happened and the log of the daily runs (see run.py)."""
     config.OUTPUT.mkdir(parents=True, exist_ok=True)
     chart_spend(con)
     chart_disputes(con)
@@ -563,8 +880,9 @@ def run(con, stats, quality_results) -> dict:
     chart_cohorts(con)
     export_tables(con)
     excel_report(con)
-    facts = _facts(con, stats)
+    facts = _facts(con, stats, context)
     executive_summary(facts)
     statistics_report(facts)
     dashboard(facts, quality_results)
+    facts["snapshot_html"] = dashboard(facts, quality_results, snapshot=True)
     return facts

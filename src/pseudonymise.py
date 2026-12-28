@@ -37,15 +37,17 @@ def pseudonym(key: bytes, customer_id: str) -> str:
 
 
 def _age_band(age: int) -> str:
-    return next(label for low, high, label in AGE_BANDS if low <= age <= high)
+    # The synthetic customers are 18 at the end of the generated data: published a month earlier, a few are
+    # still 17. They stay in the first band.
+    return next(label for low, high, label in AGE_BANDS if low <= max(age, 18) <= high)
 
 
-def run() -> dict:
+def run(period_end: str) -> dict:
     key = _key()
     config.STAGING.mkdir(parents=True, exist_ok=True)
 
     crm = pd.read_csv(config.RAW / "crm_customers.csv", parse_dates=["birth_date", "onboarding_date", "card_activation_date"])
-    age = ((pd.Timestamp(config.PERIOD_END) - crm["birth_date"]).dt.days // 365.25).astype(int)
+    age = ((pd.Timestamp(period_end) - crm["birth_date"]).dt.days // 365.25).astype(int)
     days_to_activation = (crm["card_activation_date"] - crm["onboarding_date"]).dt.days
     customers = pd.DataFrame({
         "customer_key": crm["customer_id"].map(lambda c: pseudonym(key, c)),

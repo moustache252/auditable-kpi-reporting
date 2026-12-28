@@ -1,0 +1,5 @@
+month_start,break_type,what_it_is,payments,effect_on_difference_eur
+2026-11-01,AMOUNT_MISMATCH,"Same payment, different amount in the two systems",3,12.00
+2026-11-01,MISSING_IN_LEDGER,"Settled by the processor, not booked in the ledger",8,-242.06
+2026-11-01,MISSING_IN_PROCESSOR,"Booked in the ledger, unknown to the processor",3,76.44
+2026-11-01,TIMING_DIFFERENCE,"Settled in one month, booked in the next",28,1054.43

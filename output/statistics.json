@@ -72,71 +72,71 @@
   },
   "regression": {
     "n": 5553,
-    "r2": 0.7670997869286412,
-    "r2_cross_validated": 0.7662239240461097,
+    "r2": 0.7670997869286411,
+    "r2_cross_validated": 0.7661042630737084,
     "terms": [
       {
         "term": "Premium segment (vs Retail)",
-        "effect_pct": 185.79603991916173,
-        "ci_low_pct": 181.54828294104766,
-        "ci_high_pct": 190.10788338061934,
+        "effect_pct": 185.7960399191595,
+        "ci_low_pct": 181.54828294104553,
+        "ci_high_pct": 190.10788338061704,
         "p_value": 0.0,
         "significant": true
       },
       {
         "term": "Young segment (vs Retail)",
-        "effect_pct": 8.350310536027603,
-        "ci_low_pct": 5.439429032025613,
-        "ci_high_pct": 11.341553164972398,
-        "p_value": 7.834583298507751e-09,
+        "effect_pct": 8.350310536027965,
+        "ci_low_pct": 5.439429032025948,
+        "ci_high_pct": 11.341553164972792,
+        "p_value": 7.83458329849842e-09,
         "significant": true
       },
       {
         "term": "Age 18-27 (vs 40-54)",
-        "effect_pct": -10.586067001733728,
-        "ci_low_pct": -12.875879034152563,
-        "ci_high_pct": -8.236073711981284,
-        "p_value": 2.82642027442587e-17,
+        "effect_pct": -10.586067001733701,
+        "ci_low_pct": -12.87587903415259,
+        "ci_high_pct": -8.2360737119812,
+        "p_value": 2.826420274431386e-17,
         "significant": true
       },
       {
         "term": "Age 28-39 (vs 40-54)",
-        "effect_pct": -5.105079312256811,
-        "ci_low_pct": -6.805046306878645,
-        "ci_high_pct": -3.374103259008052,
-        "p_value": 1.3352351488604072e-08,
+        "effect_pct": -5.1050793122566045,
+        "ci_low_pct": -6.805046306878432,
+        "ci_high_pct": -3.3741032590078524,
+        "p_value": 1.335235148861994e-08,
         "significant": true
       },
       {
         "term": "Age 55-69 (vs 40-54)",
-        "effect_pct": 4.34008813646266,
-        "ci_low_pct": 2.4664234225699264,
-        "ci_high_pct": 6.248014019456698,
-        "p_value": 4.3201831882888765e-06,
+        "effect_pct": 4.340088136462991,
+        "ci_low_pct": 2.4664234225702235,
+        "ci_high_pct": 6.248014019457064,
+        "p_value": 4.320183188283214e-06,
         "significant": true
       },
       {
         "term": "Age 70+ (vs 40-54)",
-        "effect_pct": 11.153641889563435,
-        "ci_low_pct": 7.7044970682495535,
-        "ci_high_pct": 14.713242637252028,
-        "p_value": 4.870180388825219e-11,
+        "effect_pct": 11.15364188956369,
+        "ci_low_pct": 7.70449706824978,
+        "ci_high_pct": 14.713242637252325,
+        "p_value": 4.8701803888219295e-11,
         "significant": true
       },
       {
         "term": "One more year as a customer",
-        "effect_pct": 3.3685919370323907,
-        "ci_low_pct": 3.099911936026047,
-        "ci_high_pct": 3.637972122370469,
-        "p_value": 2.1353397895397024e-137,
+        "effect_pct": 3.368591937032254,
+        "ci_low_pct": 3.09991193602591,
+        "ci_high_pct": 3.6379721223703303,
+        "p_value": 2.135339789590886e-137,
         "significant": true
       },
       {
         "term": "Online share of payments, +10 points",
-        "effect_pct": 1.124555624232845,
-        "ci_low_pct": 0.7229189572849086,
-        "ci_high_pct": 1.5277938334504748,
-        "p_value": 3.638776670199312e-08,
+        "effect_pct": 1.1245556242328476,
+        "ci_low_pct": 0.7229189572849103,
+        "ci_high_pct": 1.5277938334504784,
+        "p_value": 3.6387766701993404e-08,
         "significant": true
       }
     ]

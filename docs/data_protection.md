@@ -11,7 +11,8 @@ How the GDPR principles are applied in this project. The data is synthetic, but 
 | Generalisation | Exact onboarding and activation dates become a month, a number of days and a yes / no. Birth dates become five age bands. | `src/pseudonymise.py` |
 | Protection by design and by default (Art. 25) | Pseudonymisation is the first step of the pipeline, not an option. A control fails the run if a direct identifier column appears in the warehouse. | `src/quality.py`, check M11 |
 | Small cell suppression | A published figure must describe at least 5 customers. Smaller cells are emptied before publication. | `sql/03_kpis.sql`, check M10 |
-| Landing zone kept apart | Raw files are in `data/raw/`, excluded from version control. | `.gitignore` |
+| Landing zone kept apart | The drop folder (what the teams drop, the archive of accepted files, the refused files) and `data/raw/` are excluded from version control. | `.gitignore` |
+| No personal value in a message | When a file is refused, the reason names the column and the row numbers, never the content of a cell. The register and the dashboard can therefore be shared. | `src/intake.py`, test `test_no_cell_value_of_a_customer_is_quoted_in_a_reason` |
 
 ## What pseudonymisation does not do
 
@@ -26,5 +27,8 @@ someone out, which is why the minimum cell size exists.
   environment variable, with a public demo value when it is not set.
 - Access rights by role on each layer: very few people on the landing zone, analysts on the model, the business
   on the published tables.
-- A retention period for each layer and a way to honour an erasure request.
+- A retention period for each layer and a way to honour an erasure request. The archive of accepted and refused
+  files in the drop folder keeps every customer export ever dropped: it needs a retention rule first.
+- A rule for file names: the name of a dropped file is written in the register and shown on the dashboard, so it
+  must not contain a person's name.
 - A record of the processing and, depending on the use, a data protection impact assessment with the DPO.

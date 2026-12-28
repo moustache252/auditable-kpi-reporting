@@ -1,0 +1,7 @@
+run_date,run_at,files_found,accepted,refused,report_through,deliveries_late,controls,simulated_date
+2026-12-01,2026-12-01 19:00:00,2,2,0,2026-10,0,13 of 13 passed,yes
+2026-12-02,2026-12-02 19:00:00,2,0,2,2026-10,0,13 of 13 passed,yes
+2026-12-03,2026-12-03 19:00:00,2,1,1,2026-11,0,13 of 13 passed,yes
+2026-12-04,2026-12-04 19:00:00,2,0,2,2026-11,0,13 of 13 passed,yes
+2026-12-07,2026-12-07 19:00:00,1,0,1,2026-11,1,13 of 13 passed,yes
+2026-12-08,2026-12-08 19:00:00,0,0,0,2026-11,1,13 of 13 passed,yes

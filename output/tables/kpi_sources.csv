@@ -1,0 +1,10 @@
+position,indicator,month_start,team,file_expected,is_received,file_name,file_month,received_on,rows,version,sha256,source_file
+1,Card spend,2026-11-01,Core Banking Operations,Ledger extract,true,export (3).csv,2026-11,2026-12-01,19459,1,9055c3b9b831ef2d93adbd36d96b51ee5ec2762b216c9769d04fee1af25a9c97,2_accepted/core_ledger/2026-11/export (3).csv
+2,Active customers,2026-11-01,Core Banking Operations,Ledger extract,true,export (3).csv,2026-11,2026-12-01,19459,1,9055c3b9b831ef2d93adbd36d96b51ee5ec2762b216c9769d04fee1af25a9c97,2_accepted/core_ledger/2026-11/export (3).csv
+3,Fee income,2026-11-01,Core Banking Operations,Ledger extract,true,export (3).csv,2026-11,2026-12-01,19459,1,9055c3b9b831ef2d93adbd36d96b51ee5ec2762b216c9769d04fee1af25a9c97,2_accepted/core_ledger/2026-11/export (3).csv
+4,Dispute rate,2026-11-01,Core Banking Operations,Ledger extract,true,export (3).csv,2026-11,2026-12-01,19459,1,9055c3b9b831ef2d93adbd36d96b51ee5ec2762b216c9769d04fee1af25a9c97,2_accepted/core_ledger/2026-11/export (3).csv
+5,Reconciliation of the two systems,2026-11-01,Card Operations,Processor settlement file,true,settlement_2026-11_corrected.csv,2026-11,2026-12-03,17283,1,6113f21dba49e2e8b6bf5082e983952a3d1a18850e99e4d0fd28a4fb2d2eae2c,2_accepted/processor/2026-11/settlement_2026-11_corrected.csv
+5,Reconciliation of the two systems,2026-11-01,Core Banking Operations,Ledger extract,true,export (3).csv,2026-11,2026-12-01,19459,1,9055c3b9b831ef2d93adbd36d96b51ee5ec2762b216c9769d04fee1af25a9c97,2_accepted/core_ledger/2026-11/export (3).csv
+6,Fee income against budget,2026-11-01,Core Banking Operations,Ledger extract,true,export (3).csv,2026-11,2026-12-01,19459,1,9055c3b9b831ef2d93adbd36d96b51ee5ec2762b216c9769d04fee1af25a9c97,2_accepted/core_ledger/2026-11/export (3).csv
+6,Fee income against budget,2026-11-01,Finance Controlling,Fee budget,false,,,,,,,
+7,"Customer segment, age band and branch",2026-11-01,Customer Data,Customer export,true,Customers nov.xlsx,2026-11,2026-12-01,8000,1,c366ea5a7e47961595dc33d42cd94c6fa3911c6018871a3582291b44c1db8fcc,2_accepted/crm/2026-11/Customers nov.xlsx

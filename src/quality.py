@@ -1,6 +1,8 @@
 """Data quality checks, run on every load and stored so that they can be audited later.
 
-Three kinds of checks:
+Four kinds of checks:
+  FILES           looks at the drop folder: files refused at the door, files that are late,
+                  files replaced by a correction. Findings are reported to the teams.
   LANDING         looks at what the source systems sent. Findings are expected: the pipeline
                   repairs or quarantines them and reports the count to the data owner.
   RECONCILIATION  compares the ledger with the card processor. Findings are listed in
@@ -13,6 +15,16 @@ from . import config
 
 # (id, kind, what is checked, SQL returning the number of findings, what the pipeline does about it)
 CHECKS = [
+    ("F01", "FILES", "Files refused at the door since the first month (never loaded)",
+     "SELECT COUNT(*) FROM file_register WHERE status = 'REFUSED'",
+     "Moved to 3_refused with the reason in plain words"),
+    ("F02", "FILES", "Files expected and not delivered after their due date",
+     "SELECT COUNT(*) FROM delivery_status WHERE status = 'LATE'",
+     "Listed on the dashboard with the team and the number of days"),
+    ("F03", "FILES", "Accepted files later replaced by a correction",
+     "SELECT COUNT(*) FROM file_register WHERE status = 'ACCEPTED' AND version > 1",
+     "Latest version loaded, earlier version kept in the archive"),
+
     ("L01", "LANDING", "Ledger rows loaded more than once",
      "SELECT (SELECT COUNT(*) FROM stg_ledger_raw) - (SELECT COUNT(*) FROM stg_ledger)",
      "Deduplicated, most recent load kept"),
@@ -76,6 +88,24 @@ CHECKS = [
     ("M11", "MODEL", "Privacy: a direct identifier column is present in the warehouse",
      """SELECT COUNT(*) FROM information_schema.columns
         WHERE column_name IN ('customer_id', 'first_name', 'last_name', 'email', 'birth_date', 'commune')""", None),
+    ("M12", "MODEL", "Load control: a file has more or fewer rows in the warehouse than when it was accepted",
+     """WITH in_warehouse AS (
+            SELECT source_file, COUNT(*) AS n FROM stg_ledger_raw GROUP BY 1
+            UNION ALL SELECT source_file, COUNT(*) FROM stg_processor GROUP BY 1
+            UNION ALL SELECT source_file, COUNT(*) FROM stg_budget GROUP BY 1
+            UNION ALL SELECT (SELECT source_file FROM files_loaded WHERE source = 'crm'), COUNT(*) FROM stg_customers)
+        SELECT COUNT(*) FROM files_loaded f
+        LEFT JOIN in_warehouse w USING (source_file)
+        JOIN file_register r ON r.stored_as = f.source_file
+        WHERE w.n IS NULL OR w.n <> f.rows OR w.n <> r.rows""", None),
+    ("M13", "MODEL", "Load control: two files loaded for one team and month, or a file loaded that is not accepted",
+     """SELECT (SELECT COUNT(*) FROM (SELECT source, period FROM files_loaded GROUP BY 1, 2 HAVING COUNT(*) > 1))
+             + (SELECT COUNT(*) FROM files_loaded f
+                WHERE NOT EXISTS (SELECT 1 FROM file_register r
+                                  WHERE r.stored_as = f.source_file AND r.status = 'ACCEPTED'))
+             + (SELECT COUNT(*) FROM (SELECT source_file FROM stg_ledger_raw UNION SELECT source_file FROM stg_processor
+                                      UNION SELECT source_file FROM stg_budget) s
+                WHERE NOT EXISTS (SELECT 1 FROM files_loaded f WHERE f.source_file = s.source_file))""", None),
 ]
 
 
@@ -110,7 +140,10 @@ def report(results: list[dict], manifest: dict) -> str:
     lines = [
         "# Data quality report",
         "",
-        f"Reporting period: {config.PERIOD_START} to {config.PERIOD_END}. Synthetic data.",
+        f"Reporting period: {manifest['period']['start']} to {manifest['period']['end']}. Synthetic data.",
+        "",
+        f"Built from {manifest['inputs']['files_loaded']} accepted files: one per team and month, the latest version, "
+        "and only the latest customer export (it is a snapshot).",
         "",
         "## Row count control",
         "",
@@ -124,14 +157,14 @@ def report(results: list[dict], manifest: dict) -> str:
         "Rows received = fact + duplicates + quarantine. No row disappears without a reason (check M05).",
         "",
     ]
-    titles = {"LANDING": "What the source systems sent", "RECONCILIATION": "Ledger against card processor",
-              "MODEL": "What the report is built on"}
+    titles = {"FILES": "What the teams dropped", "LANDING": "What the source systems sent",
+              "RECONCILIATION": "Ledger against card processor", "MODEL": "What the report is built on"}
     for kind, title in titles.items():
         lines += [f"## {title}", "", "| Check | What is checked | Findings | Status | Action |", "|---|---|---:|---|---|"]
         lines += [f"| {r['check_id']} | {r['description']} | {r['findings']:,} | {r['status']} | {r['action']} |"
                   for r in results if r["kind"] == kind]
         lines.append("")
-    lines += ["Status: FOUND = an issue in the source data, handled and reported. "
+    lines += ["Status: FOUND = an issue in the files or in the source data, handled and reported. "
               "PASS / FAIL = a control on the model; one FAIL stops the run before any report is produced.", ""]
     text = "\n".join(lines)
     (config.OUTPUT / "data_quality_report.md").write_text(text, encoding="utf-8")
