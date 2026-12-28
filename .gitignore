@@ -1,6 +1,19 @@
-# Source extracts, staging files and the warehouse are rebuilt by `python run.py`.
+# Source extracts, staging files and the warehouse are rebuilt by `python replay.py`.
 # The landing zone holds (synthetic) personal data: it is never committed.
 data/
 __pycache__/
 *.pyc
 .venv/
+
+# The drop folder is part of the landing zone: what the teams drop, the archive of accepted files,
+# the refused files and the register stay out of version control. Only the how-to page, the
+# templates and the empty folders are kept.
+drop_folder/1_drop_your_file_here/*
+drop_folder/2_accepted/*
+drop_folder/3_refused/*
+drop_folder/kept_from_before_replay/
+drop_folder/file_register.csv
+drop_folder/file_register.csv.tmp
+drop_folder/run_log.csv
+drop_folder/run_log.csv.tmp
+!drop_folder/*/.gitkeep

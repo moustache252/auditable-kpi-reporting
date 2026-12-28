@@ -1,6 +1,9 @@
 -- 01 · Staging
 -- Type the extracts, standardise the codes and keep where each row came from.
 -- Nothing is deleted: a row that cannot be used goes to a quarantine table, with a reason.
+--
+-- The files in data/raw/ are put together by src/intake.py from the files accepted in the drop
+-- folder: one file per team and month. Column source_file is the accepted file each row came from.
 
 CREATE OR REPLACE TABLE stg_customers AS
 SELECT customer_key,
@@ -21,7 +24,8 @@ CREATE OR REPLACE TABLE stg_budget AS
 SELECT CAST(month_start AS DATE)                              AS month_start,
        segment,
        CAST(budget_transactions AS INTEGER)                   AS budget_transactions,
-       CAST(budget_fee_per_transaction_eur AS DECIMAL(12, 4)) AS budget_fee_per_transaction_eur
+       CAST(budget_fee_per_transaction_eur AS DECIMAL(12, 4)) AS budget_fee_per_transaction_eur,
+       source_file
 FROM read_csv('data/raw/finance_budget.csv', header = true, all_varchar = true);
 
 CREATE OR REPLACE TABLE stg_processor AS
@@ -29,7 +33,7 @@ SELECT txn_ref,
        CAST(settlement_date AS DATE)      AS settlement_date,
        CAST(amount_eur AS DECIMAL(12, 2)) AS amount_eur,
        card_scheme,
-       'processor_settlement.csv'         AS source_file
+       source_file
 FROM read_csv('data/raw/processor_settlement.csv', header = true, all_varchar = true);
 
 -- The ledger extract exactly as received, typed. Bad values become NULL instead of failing the load.
@@ -51,7 +55,7 @@ SELECT CAST(ledger_id AS BIGINT)              AS ledger_id,
        UPPER(TRIM(status))                    AS status,
        CAST(dispute_flag AS BOOLEAN)          AS is_disputed,
        CAST(loaded_at AS TIMESTAMP)           AS loaded_at,
-       'core_ledger_transactions.csv'         AS source_file
+       source_file
 FROM read_csv('data/staging/ledger.csv', header = true, all_varchar = true);
 
 -- A transaction loaded twice counts once: keep the most recent load.

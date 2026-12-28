@@ -1,6 +1,7 @@
 # Power BI layer
 
-The pipeline exports the star schema to `data/model/` as Parquet files (run `python run.py` first).
+The pipeline exports the star schema to `data/model/` as Parquet files at the end of every run
+(`python replay.py` for the demonstration, `python run.py` for the pass of the day).
 This folder holds the measures to put on top of it. The report file itself is not part of the repository.
 
 ## Model
@@ -11,7 +12,10 @@ This folder holds the measures to put on top of it. The report file itself is no
 | `dim_date` | Date dimension, mark as date table on `date` | `date_key` | 548 |
 | `dim_customer` | Customer profile, pseudonymised | `customer_key` | 8,000 |
 | `dim_branch` | Branch and region | `branch_code` | 8 |
-| `fact_budget` | Fee income budget, by month and segment | `month_start`, `segment` | 54 |
+| `fact_budget` | Fee income budget, by month and segment | `month_start`, `segment` | 51 |
+
+Row counts at the end of the replayed week: 18 months published, and 17 months of budget, because the fee
+budget of November 2026 was never accepted. The counts follow the files that were accepted.
 
 ## Relationships
 

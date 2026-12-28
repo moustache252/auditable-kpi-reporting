@@ -1,0 +1,1 @@
+ledger_id,txn_ref,customer_id,booking_date,amount_eur,fee_eur,channel,merchant_category,status,dispute_flag,loaded_at

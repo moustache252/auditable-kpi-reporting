@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:        # a "Run workflow" button, to start it by hand
+  # Daily run, prepared but NOT armed. Remove the two "#" below to run it every day at 18:00 UTC
+  # (19:00 in Luxembourg in winter). Read docs/run_every_day.md first: on GitHub this job replays
+  # the demonstration, it does not read a real drop folder.
+  # schedule:
+  #   - cron: "0 18 * * *"
 
 jobs:
   run-and-test:
@@ -16,7 +22,9 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: pip install -r requirements.txt
-      - name: Run the pipeline (a failed control stops it)
-        run: python run.py
-      - name: Check the controls against the planted defects
+      - name: Replay a week of drops (each day runs the daily command; a failed control stops it)
+        run: python replay.py
+      - name: Check the drop folder, and the controls against the planted defects
         run: python -m unittest discover -s tests -v
+      - name: Run the last day again (nothing may change)
+        run: python tests/rerun_changes_nothing.py

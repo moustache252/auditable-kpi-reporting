@@ -3,7 +3,7 @@
 The generator writes an answer key (data/raw/_planted_defects.json) with the exact
 transactions it broke. These tests compare what the pipeline found with that key.
 
-Run after `python run.py`:
+Run after `python replay.py`, which drops the synthetic files and runs the daily command:
 
     python -m unittest discover -s tests -v
 """
@@ -104,7 +104,8 @@ class FiguresTieOut(WarehouseTest):
 
     def test_no_control_failed_and_every_check_was_stored(self):
         self.assertEqual(self.scalar("SELECT COUNT(*) FROM dq_results WHERE status = 'FAIL'"), 0)
-        self.assertEqual(self.scalar("SELECT COUNT(*) FROM dq_results"), 22)
+        kinds = dict(self.con.execute("SELECT kind, COUNT(*) FROM dq_results GROUP BY 1").fetchall())
+        self.assertEqual(kinds, {"FILES": 3, "LANDING": 7, "RECONCILIATION": 4, "MODEL": 13})
 
     def test_planted_dispute_spike_is_flagged_and_nothing_else(self):
         flagged = self.con.execute("""SELECT merchant_category, strftime(month_start, '%Y-%m')

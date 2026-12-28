@@ -2,6 +2,8 @@
 
 Card payments, 2025-06-01 to 2026-11-30. Fictional bank, synthetic data. Every figure below is produced by the pipeline and can be traced to a table in `output/tables/`.
 
+**Inputs.** Last update: 8 December 2026 at 19:00 (simulated date). The report is built from 54 accepted files, one per team and month. November 2026: 3 of 4 files accepted. Late: Finance Controlling (Fee budget of November 2026, 3 days). 6 files were refused since 2 Dec 2026, each with a written reason (`output/tables/file_register.csv`).
+
 ## 1. The report now ties out to the cent, and it shows where the two systems disagree
 
 The ledger and the card processor disagree on 570 of 261,102 card payments (0.22%). Every euro of difference is explained by a listed break:
@@ -25,7 +27,7 @@ In September and October 2026, 4.4% of online marketplace payments were disputed
 
 ## 4. Fee income is close to budget, but two opposite effects hide behind the total
 
-Since the ATM fee change of 01 July 2026, fee income is 21,096 EUR against a budget of 20,829 EUR (+266 EUR). The fee earned per transaction is higher than budgeted (+1,562 EUR), while fewer transactions were made than budgeted (-1,295 EUR). Paid ATM withdrawals went from 38.3 to 34.2 per 100 active customers a month (five months before the change against the months after).
+Since the ATM fee change of 01 July 2026 and up to October 2026 (the budget of the following month has not been accepted yet), fee income is 16,777 EUR against a budget of 16,637 EUR (+140 EUR). The fee earned per transaction is higher than budgeted (+1,137 EUR), while fewer transactions were made than budgeted (-997 EUR). Paid ATM withdrawals went from 38.3 to 34.2 per 100 active customers a month (five months before the change against the months after).
 
 **Recommendation.** Report the two effects separately, not the total alone. Follow paid withdrawals per customer month by month: if they keep falling, the rate effect will stop covering the volume effect.
 

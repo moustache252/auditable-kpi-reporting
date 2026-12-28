@@ -4,20 +4,445 @@
     "end": "2026-11-30"
   },
   "inputs": {
-    "crm_customers.csv": {
-      "sha256": "152c084930e6fef1d88b70752da35046cfe7d967256c4a2e674a4ff00b6bc335"
-    },
-    "core_ledger_transactions.csv": {
-      "sha256": "6f8e14e30c9fba7df8db350a4fbb38d9d766dbf897c057ef32a6f19929370f28"
-    },
-    "processor_settlement.csv": {
-      "sha256": "6ba9047e913cd25b57653602f8d14c3fe4a01075648f9d3aa45461a84243dd6d"
-    },
-    "finance_budget.csv": {
-      "sha256": "a31ae7b83f846c544dc62ed48668e06b1ce8c9e63bd200ee98b7198a911a1bd4"
-    },
-    "ref_branches.csv": {
-      "sha256": "3e1ab1536c24dcea51fd0b8dcd42cf0f0bd0397c01c05df74ee905dbe4b64aba"
+    "files_loaded": 54,
+    "one_file_per_team_and_month": [
+      {
+        "file": "2_accepted/core_ledger/2025-06/ledger_extract_2025-06.csv",
+        "team": "Core Banking Operations",
+        "month": "2025-06",
+        "rows": 11910,
+        "received_on": "2025-07-01",
+        "sha256": "113ead89d57c8b47059e8b53a2426f681efb4d3c3918bf0c62eb76546bb1f659"
+      },
+      {
+        "file": "2_accepted/core_ledger/2025-07/ledger_extract_2025-07.csv",
+        "team": "Core Banking Operations",
+        "month": "2025-07",
+        "rows": 13511,
+        "received_on": "2025-08-01",
+        "sha256": "c058e1fc11dcf4ef6b5ff307c599754468c8c5994e333331dfdcd7512155c233"
+      },
+      {
+        "file": "2_accepted/core_ledger/2025-08/ledger_extract_2025-08.csv",
+        "team": "Core Banking Operations",
+        "month": "2025-08",
+        "rows": 13933,
+        "received_on": "2025-09-01",
+        "sha256": "122336fb127a88ec90754bd32ad47ff38d508f5835feef528e59533a5ec6c8a2"
+      },
+      {
+        "file": "2_accepted/core_ledger/2025-09/ledger_extract_2025-09.csv",
+        "team": "Core Banking Operations",
+        "month": "2025-09",
+        "rows": 13653,
+        "received_on": "2025-10-01",
+        "sha256": "3112fe29324ed707d271fa5131ec8f599fa3639e45632848ac4edb580e544813"
+      },
+      {
+        "file": "2_accepted/core_ledger/2025-10/ledger_extract_2025-10.csv",
+        "team": "Core Banking Operations",
+        "month": "2025-10",
+        "rows": 13769,
+        "received_on": "2025-11-01",
+        "sha256": "41e1b41bcddd11ab3944f7a2604e20065a024b0121d10e06ecde4c109a9f418f"
+      },
+      {
+        "file": "2_accepted/core_ledger/2025-11/ledger_extract_2025-11.csv",
+        "team": "Core Banking Operations",
+        "month": "2025-11",
+        "rows": 14394,
+        "received_on": "2025-12-01",
+        "sha256": "d56d4502a9f106d6164f502a032b65bef118b7977d8299e117a0ed6ac55785a2"
+      },
+      {
+        "file": "2_accepted/core_ledger/2025-12/ledger_extract_2025-12.csv",
+        "team": "Core Banking Operations",
+        "month": "2025-12",
+        "rows": 18660,
+        "received_on": "2026-01-01",
+        "sha256": "202ae922559de12e0d09cf2b65aff17900be97f5265da971d5cae571853116cc"
+      },
+      {
+        "file": "2_accepted/core_ledger/2026-01/ledger_extract_2026-01.csv",
+        "team": "Core Banking Operations",
+        "month": "2026-01",
+        "rows": 13995,
+        "received_on": "2026-02-01",
+        "sha256": "8067a83defe0b3385a034e4820889496b0e2fe616541a72728a70dc7527e5c98"
+      },
+      {
+        "file": "2_accepted/core_ledger/2026-02/ledger_extract_2026-02.csv",
+        "team": "Core Banking Operations",
+        "month": "2026-02",
+        "rows": 15580,
+        "received_on": "2026-03-01",
+        "sha256": "b1ab704da07378a1e19969889bfc6039997ded6db8755d9f03338817c3741e18"
+      },
+      {
+        "file": "2_accepted/core_ledger/2026-03/ledger_extract_2026-03.csv",
+        "team": "Core Banking Operations",
+        "month": "2026-03",
+        "rows": 16192,
+        "received_on": "2026-04-01",
+        "sha256": "3a6c8f085d2f8d49e02e6e5b31eca02ff9e450666ed6f16d4ed963cfdeee827b"
+      },
+      {
+        "file": "2_accepted/core_ledger/2026-04/ledger_extract_2026-04.csv",
+        "team": "Core Banking Operations",
+        "month": "2026-04",
+        "rows": 16689,
+        "received_on": "2026-05-01",
+        "sha256": "a66b1615574e9f366b8eaf5c10fa3b7dfbe0b4a6bdba2730c7a84c58de496331"
+      },
+      {
+        "file": "2_accepted/core_ledger/2026-05/ledger_extract_2026-05.csv",
+        "team": "Core Banking Operations",
+        "month": "2026-05",
+        "rows": 17006,
+        "received_on": "2026-06-01",
+        "sha256": "c15a2b74505c18e80b77055e974fd42e0ef48ed6f172839d3b94818a562161b7"
+      },
+      {
+        "file": "2_accepted/core_ledger/2026-06/ledger_extract_2026-06.csv",
+        "team": "Core Banking Operations",
+        "month": "2026-06",
+        "rows": 17670,
+        "received_on": "2026-07-01",
+        "sha256": "1f4ef3d3ebb3911f340af3146b9d326bb1212ce3263b0e91c77eaf8d1303393b"
+      },
+      {
+        "file": "2_accepted/core_ledger/2026-07/ledger_extract_2026-07.csv",
+        "team": "Core Banking Operations",
+        "month": "2026-07",
+        "rows": 19844,
+        "received_on": "2026-08-01",
+        "sha256": "d275f31c3268e374bf01511b2a397f93cb4a7b8e70cddc1a1c3d426a6c1ad2f4"
+      },
+      {
+        "file": "2_accepted/core_ledger/2026-08/ledger_extract_2026-08.csv",
+        "team": "Core Banking Operations",
+        "month": "2026-08",
+        "rows": 20472,
+        "received_on": "2026-09-01",
+        "sha256": "8e36d6f7a800ab499082251840c221ee02a6b44e94cdcec2a73450c716d5d5c8"
+      },
+      {
+        "file": "2_accepted/core_ledger/2026-09/ledger_extract_2026-09.csv",
+        "team": "Core Banking Operations",
+        "month": "2026-09",
+        "rows": 18998,
+        "received_on": "2026-10-01",
+        "sha256": "c52f74b00df7f03091d9a2d27201980e3170ea2eaba12df05e836c6879a9e21d"
+      },
+      {
+        "file": "2_accepted/core_ledger/2026-10/ledger_extract_2026-10.csv",
+        "team": "Core Banking Operations",
+        "month": "2026-10",
+        "rows": 19677,
+        "received_on": "2026-11-01",
+        "sha256": "379824439cb6acbd888dd28c7d4930d4b1fdc5d1281603ae317d285693ac5e81"
+      },
+      {
+        "file": "2_accepted/core_ledger/2026-11/export (3).csv",
+        "team": "Core Banking Operations",
+        "month": "2026-11",
+        "rows": 19459,
+        "received_on": "2026-12-01",
+        "sha256": "9055c3b9b831ef2d93adbd36d96b51ee5ec2762b216c9769d04fee1af25a9c97"
+      },
+      {
+        "file": "2_accepted/processor/2025-06/settlement_2025-06.csv",
+        "team": "Card Operations",
+        "month": "2025-06",
+        "rows": 10475,
+        "received_on": "2025-07-02",
+        "sha256": "82d347aa09344893edbbc9433c392bf3fefd6699783c8fdc4ec7c87a7caf97ce"
+      },
+      {
+        "file": "2_accepted/processor/2025-07/settlement_2025-07.csv",
+        "team": "Card Operations",
+        "month": "2025-07",
+        "rows": 11932,
+        "received_on": "2025-08-02",
+        "sha256": "2bd1e3e35bbc8aa92366a11687434a6900c35a83217fd84486c4b0dcde2a3ba4"
+      },
+      {
+        "file": "2_accepted/processor/2025-08/settlement_2025-08.csv",
+        "team": "Card Operations",
+        "month": "2025-08",
+        "rows": 12283,
+        "received_on": "2025-09-02",
+        "sha256": "5a12fe23d52616858b8e3c61c4ad51c0f440493fe749f1e0121b6458c0fb428f"
+      },
+      {
+        "file": "2_accepted/processor/2025-09/settlement_2025-09.csv",
+        "team": "Card Operations",
+        "month": "2025-09",
+        "rows": 12032,
+        "received_on": "2025-10-02",
+        "sha256": "2eb9d238038211fa0f0222e516c6594bc04c78814303b4eefe5b42d29e53beea"
+      },
+      {
+        "file": "2_accepted/processor/2025-10/settlement_2025-10.csv",
+        "team": "Card Operations",
+        "month": "2025-10",
+        "rows": 12176,
+        "received_on": "2025-11-02",
+        "sha256": "3bbbfd999f99e9fdec166f5ea2655e2a6d976dca8e40a094c1c566c54b1412e6"
+      },
+      {
+        "file": "2_accepted/processor/2025-11/settlement_2025-11.csv",
+        "team": "Card Operations",
+        "month": "2025-11",
+        "rows": 12660,
+        "received_on": "2025-12-02",
+        "sha256": "4eb9d5c38e9b12cb94a5ba626a31d95bccca16605deaa991df46238463e0d8c1"
+      },
+      {
+        "file": "2_accepted/processor/2025-12/settlement_2025-12.csv",
+        "team": "Card Operations",
+        "month": "2025-12",
+        "rows": 16417,
+        "received_on": "2026-01-02",
+        "sha256": "9181cdc4d9a4562b951753fe6c1f7465cb336191978968b7bbc9e88f610bc3ca"
+      },
+      {
+        "file": "2_accepted/processor/2026-01/settlement_2026-01.csv",
+        "team": "Card Operations",
+        "month": "2026-01",
+        "rows": 12350,
+        "received_on": "2026-02-02",
+        "sha256": "c85579e1d171ddb9a77fbe837b589708be3a3b5a62d2f65ec41f0460f7dfb747"
+      },
+      {
+        "file": "2_accepted/processor/2026-02/settlement_2026-02.csv",
+        "team": "Card Operations",
+        "month": "2026-02",
+        "rows": 13650,
+        "received_on": "2026-03-09",
+        "sha256": "f03523e1c377ff996c3546b0e754c5bccfb5c7b153d95de332ccc9afed3d03fb"
+      },
+      {
+        "file": "2_accepted/processor/2026-03/settlement_2026-03.csv",
+        "team": "Card Operations",
+        "month": "2026-03",
+        "rows": 14251,
+        "received_on": "2026-04-02",
+        "sha256": "cf9670b8b56ff53c4ff97e1bf518205be2d54e59795a5203c683f41c874c5e24"
+      },
+      {
+        "file": "2_accepted/processor/2026-04/settlement_2026-04.csv",
+        "team": "Card Operations",
+        "month": "2026-04",
+        "rows": 14636,
+        "received_on": "2026-05-02",
+        "sha256": "21ea05fdbf1f34f6157013ee676ff60d11824ee072dcdf3508a772d68b96fe36"
+      },
+      {
+        "file": "2_accepted/processor/2026-05/settlement_2026-05.csv",
+        "team": "Card Operations",
+        "month": "2026-05",
+        "rows": 14955,
+        "received_on": "2026-06-02",
+        "sha256": "4579dd0103b42b6b12ba61facd55c54732c83eeb781776bc03cc658fb4a732b6"
+      },
+      {
+        "file": "2_accepted/processor/2026-06/settlement_2026-06.csv",
+        "team": "Card Operations",
+        "month": "2026-06",
+        "rows": 15509,
+        "received_on": "2026-07-02",
+        "sha256": "74c64b33d78ceed3adc19027b706377cbe3cd67a52d44e7a75d8d045e2316b10"
+      },
+      {
+        "file": "2_accepted/processor/2026-07/settlement_2026-07.csv",
+        "team": "Card Operations",
+        "month": "2026-07",
+        "rows": 17717,
+        "received_on": "2026-08-02",
+        "sha256": "a36f24e50f4e265b24085bc55004529b1e7d901b54c9e44ec20bbebbb6b0b859"
+      },
+      {
+        "file": "2_accepted/processor/2026-08/settlement_2026-08.csv",
+        "team": "Card Operations",
+        "month": "2026-08",
+        "rows": 18252,
+        "received_on": "2026-09-02",
+        "sha256": "ce732bd7b7cde3016cf7fffe34cd3a6917f11f273a322b3774fcb5911ca274cc"
+      },
+      {
+        "file": "2_accepted/processor/2026-09/settlement_2026-09.csv",
+        "team": "Card Operations",
+        "month": "2026-09",
+        "rows": 16938,
+        "received_on": "2026-10-02",
+        "sha256": "08785e537f117965f9711c6204782ab87814195775fc8d230a83cc2f44b26b45"
+      },
+      {
+        "file": "2_accepted/processor/2026-10/settlement_2026-10.csv",
+        "team": "Card Operations",
+        "month": "2026-10",
+        "rows": 17526,
+        "received_on": "2026-11-02",
+        "sha256": "1c7f869ab0d01dbcd3e8039009818df411693d15223fd3ce6d733b9479a70177"
+      },
+      {
+        "file": "2_accepted/processor/2026-11/settlement_2026-11_corrected.csv",
+        "team": "Card Operations",
+        "month": "2026-11",
+        "rows": 17283,
+        "received_on": "2026-12-03",
+        "sha256": "6113f21dba49e2e8b6bf5082e983952a3d1a18850e99e4d0fd28a4fb2d2eae2c"
+      },
+      {
+        "file": "2_accepted/crm/2026-11/Customers nov.xlsx",
+        "team": "Customer Data",
+        "month": "2026-11",
+        "rows": 8000,
+        "received_on": "2026-12-01",
+        "sha256": "c366ea5a7e47961595dc33d42cd94c6fa3911c6018871a3582291b44c1db8fcc"
+      },
+      {
+        "file": "2_accepted/budget/2025-06/Fee budget 2025-06.xlsx",
+        "team": "Finance Controlling",
+        "month": "2025-06",
+        "rows": 3,
+        "received_on": "2025-07-03",
+        "sha256": "c3d30a616b86560bf570ea07a78c3c2d35c65a8b1986c3afc68243e2b7250c39"
+      },
+      {
+        "file": "2_accepted/budget/2025-07/Fee budget 2025-07.xlsx",
+        "team": "Finance Controlling",
+        "month": "2025-07",
+        "rows": 3,
+        "received_on": "2025-08-03",
+        "sha256": "0ff0535b6f2c9b97c2114a31b94af0a107a0fea3b8736e8b137b9366a5d1f0bc"
+      },
+      {
+        "file": "2_accepted/budget/2025-08/Fee budget 2025-08.xlsx",
+        "team": "Finance Controlling",
+        "month": "2025-08",
+        "rows": 3,
+        "received_on": "2025-09-03",
+        "sha256": "cc80e66096cd66594f94308b533003ddcb01a2c416af4ab83ff62cbdbd0201df"
+      },
+      {
+        "file": "2_accepted/budget/2025-09/Fee budget 2025-09.xlsx",
+        "team": "Finance Controlling",
+        "month": "2025-09",
+        "rows": 3,
+        "received_on": "2025-10-03",
+        "sha256": "fac5045c3358c724c712f5a961bc999a238491b2e9198732342509a59105666c"
+      },
+      {
+        "file": "2_accepted/budget/2025-10/Fee budget 2025-10.xlsx",
+        "team": "Finance Controlling",
+        "month": "2025-10",
+        "rows": 3,
+        "received_on": "2025-11-03",
+        "sha256": "43d685c5c947cc9dc4679bf74ffb00a9df76d122558f56f79f15563c893a6d9a"
+      },
+      {
+        "file": "2_accepted/budget/2025-11/Fee budget 2025-11.xlsx",
+        "team": "Finance Controlling",
+        "month": "2025-11",
+        "rows": 3,
+        "received_on": "2025-12-03",
+        "sha256": "2f28606eb240a0ed459556152d6bc55d5190171c3694527a1e5759505f2231c8"
+      },
+      {
+        "file": "2_accepted/budget/2025-12/Fee budget 2025-12.xlsx",
+        "team": "Finance Controlling",
+        "month": "2025-12",
+        "rows": 3,
+        "received_on": "2026-01-03",
+        "sha256": "5593b3b38bcb603a92e5fc63743ba371a62074a6cd198eb27e68eed94ce84926"
+      },
+      {
+        "file": "2_accepted/budget/2026-01/Fee budget 2026-01.xlsx",
+        "team": "Finance Controlling",
+        "month": "2026-01",
+        "rows": 3,
+        "received_on": "2026-02-03",
+        "sha256": "fac994ea4a96a4138380c22dc9f252cadef957094d4caa588f9c97de792a910f"
+      },
+      {
+        "file": "2_accepted/budget/2026-02/Fee budget 2026-02.xlsx",
+        "team": "Finance Controlling",
+        "month": "2026-02",
+        "rows": 3,
+        "received_on": "2026-03-03",
+        "sha256": "8ae358c1e99e6fc43c607cfe86f113a523c8f76fa04bd6b6df082ac334fe44cf"
+      },
+      {
+        "file": "2_accepted/budget/2026-03/Fee budget 2026-03.xlsx",
+        "team": "Finance Controlling",
+        "month": "2026-03",
+        "rows": 3,
+        "received_on": "2026-04-03",
+        "sha256": "239db322267d31334393875629dcc5f8c4dd6c3e18c3f44bb87bafecf1eca3f0"
+      },
+      {
+        "file": "2_accepted/budget/2026-04/Fee budget 2026-04.xlsx",
+        "team": "Finance Controlling",
+        "month": "2026-04",
+        "rows": 3,
+        "received_on": "2026-05-03",
+        "sha256": "a0dd12016d028068204b1683c62e138e688beb51b16351c3e10847696a8ed449"
+      },
+      {
+        "file": "2_accepted/budget/2026-05/Fee budget 2026-05.xlsx",
+        "team": "Finance Controlling",
+        "month": "2026-05",
+        "rows": 3,
+        "received_on": "2026-06-03",
+        "sha256": "9556671c46fb469e08ceabf92925edef3eb962e82b61413cb8f12aa279fc9a13"
+      },
+      {
+        "file": "2_accepted/budget/2026-06/Fee budget 2026-06.xlsx",
+        "team": "Finance Controlling",
+        "month": "2026-06",
+        "rows": 3,
+        "received_on": "2026-07-03",
+        "sha256": "a95c5133301c32ec9b9162586470803a88184acbd4519de05dcbf63f1d8034cc"
+      },
+      {
+        "file": "2_accepted/budget/2026-07/Fee budget 2026-07.xlsx",
+        "team": "Finance Controlling",
+        "month": "2026-07",
+        "rows": 3,
+        "received_on": "2026-08-03",
+        "sha256": "a933a4f5789bda71d11da92f0954e31ced880e1b445ddb04a2e2ff6b2852bac2"
+      },
+      {
+        "file": "2_accepted/budget/2026-08/Fee budget 2026-08.xlsx",
+        "team": "Finance Controlling",
+        "month": "2026-08",
+        "rows": 3,
+        "received_on": "2026-09-07",
+        "sha256": "4a03c4a5b439e0903aec0704df1d64bba470ba86a852af43585d626c2940e2b3"
+      },
+      {
+        "file": "2_accepted/budget/2026-09/Fee budget 2026-09.xlsx",
+        "team": "Finance Controlling",
+        "month": "2026-09",
+        "rows": 3,
+        "received_on": "2026-10-03",
+        "sha256": "9b4cb25a44e7e1956921f1cc6c17bb0cd02a39eab51f49886fdc684f8d07b798"
+      },
+      {
+        "file": "2_accepted/budget/2026-10/Fee budget 2026-10.xlsx",
+        "team": "Finance Controlling",
+        "month": "2026-10",
+        "rows": 3,
+        "received_on": "2026-11-03",
+        "sha256": "17d926ffdbd3484cdfa57ef1257ebcabc28e887b33ace9da17cfe96551fdb98e"
+      }
+    ],
+    "reference": {
+      "ref_branches.csv": {
+        "sha256": "3e1ab1536c24dcea51fd0b8dcd42cf0f0bd0397c01c05df74ee905dbe4b64aba"
+      }
     }
   },
   "row_counts": {

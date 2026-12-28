@@ -61,7 +61,7 @@ def ab_test(con) -> dict:
     # Does the effect differ between segments? Likelihood-ratio test of the flow x segment interaction
     customers = con.execute("""
         SELECT onboarding_flow AS flow, segment, CAST(activated_within_30d AS INTEGER) AS activated
-        FROM dim_customer WHERE onboarding_flow IN ('A', 'B')""").df()
+        FROM dim_customer WHERE onboarding_flow IN ('A', 'B') ORDER BY customer_key""").df()
     with_interaction = smf.logit("activated ~ C(flow) * C(segment)", data=customers).fit(disp=0)
     without = smf.logit("activated ~ C(flow) + C(segment)", data=customers).fit(disp=0)
     likelihood_ratio = 2 * (with_interaction.llf - without.llf)
@@ -70,7 +70,7 @@ def ab_test(con) -> dict:
 
     # Secondary question: do customers of flow B also spend more once active? (Welch t-test on log spend)
     spend = con.execute("""SELECT onboarding_flow AS flow, spend_per_active_month_eur AS spend
-                           FROM customer_spend WHERE onboarding_flow IN ('A', 'B')""").df()
+                           FROM customer_spend WHERE onboarding_flow IN ('A', 'B') ORDER BY customer_key""").df()
     log_a, log_b = np.log(spend.loc[spend.flow == "A", "spend"]), np.log(spend.loc[spend.flow == "B", "spend"])
     t = sps.ttest_ind(log_b, log_a, equal_var=False)
     ci = t.confidence_interval(1 - config.ALPHA)
@@ -85,7 +85,7 @@ def ab_test(con) -> dict:
 
 def spend_regression(con) -> dict:
     """log(monthly spend) on customer profile. Robust (HC3) standard errors, 5-fold cross-validation."""
-    df = con.execute("SELECT * FROM customer_spend").df()
+    df = con.execute("SELECT * FROM customer_spend ORDER BY customer_key").df()   # fixed order: same folds, same result
     df["log_spend"] = np.log(df["spend_per_active_month_eur"])
     formula = ("log_spend ~ C(segment, Treatment('Retail')) + C(age_band, Treatment('40-54'))"
                " + tenure_years + online_share")

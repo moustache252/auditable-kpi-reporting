@@ -1,19 +1,22 @@
-"""Generate the raw extracts of a fictional Luxembourg retail bank.
+"""Generate the files of a fictional Luxembourg retail bank, as each team would export them.
 
 ALL DATA IS SYNTHETIC. No real customer, card or bank is described here.
 
-Four source systems are simulated:
-  crm_customers.csv             customer master data, with personal data (fake)
-  core_ledger_transactions.csv  card transactions as booked in the core banking ledger
-  processor_settlement.csv      the card processor's settlement file (POS and online payments)
-  finance_budget.csv            the fee income budget, by month and customer segment
-  ref_branches.csv              branch reference data
+Four teams deliver one file a month. The generator writes those monthly files to
+data/demo/exports/, where the replay (src/demo.py) takes them to drop them in the drop folder:
+  core_ledger/<month>.csv   card transactions as booked in the core banking ledger
+  processor/<month>.csv     the card processor's settlement file (POS and online payments)
+  crm/<month>.csv           customer master data at month end, with personal data (fake)
+  budget/<month>.xlsx       the fee income budget of the month, by customer segment, kept in Excel
+  ref_branches.csv          branch reference data, written to data/raw/ (not a monthly delivery)
 
 Defects are planted on purpose (duplicates, breaks between the two systems, bad
 values) and written to _planted_defects.json. That answer key is what lets the
 tests prove that the controls catch every one of them.
 """
 import json
+import shutil
+from datetime import datetime
 
 import numpy as np
 import pandas as pd
@@ -60,7 +63,7 @@ DIRTY_CHANNEL_SHARE = 0.015   # valid channels typed in a non-standard way ("pos
 
 def _customers(rng: np.random.Generator) -> pd.DataFrame:
     n = config.N_CUSTOMERS
-    start, end = pd.Timestamp(config.PERIOD_START), pd.Timestamp(config.PERIOD_END)
+    start, end = pd.Timestamp(config.PERIOD_START), pd.Timestamp(config.SYNTHETIC_END)
     codes = [b[0] for b in BRANCHES]
     segment = rng.choice(SEGMENTS, n, p=[0.62, 0.20, 0.18])
     branch = rng.choice(codes, n, p=[b[3] for b in BRANCHES])
@@ -108,7 +111,7 @@ def _customers(rng: np.random.Generator) -> pd.DataFrame:
 
 
 def _transactions(rng: np.random.Generator, cust: pd.DataFrame) -> pd.DataFrame:
-    start, end = pd.Timestamp(config.PERIOD_START), pd.Timestamp(config.PERIOD_END)
+    start, end = pd.Timestamp(config.PERIOD_START), pd.Timestamp(config.SYNTHETIC_END)
     months = pd.date_range(start, end, freq="MS")
     month_end = months + pd.offsets.MonthEnd(0)
     n, m = len(cust), len(months)
@@ -211,7 +214,7 @@ def _plant_defects(rng: np.random.Generator, tx: pd.DataFrame):
         "card_scheme": rng.choice(["VISA", "MASTERCARD"], card.sum(), p=[0.6, 0.4]),
     })
 
-    last_month = ledger["booking_date"].dt.to_period("M") == pd.Period(config.PERIOD_END, "M")
+    last_month = ledger["booking_date"].dt.to_period("M") == pd.Period(config.SYNTHETIC_END, "M")
     month_tail = (ledger["booking_date"] + pd.Timedelta(days=2)).dt.month != ledger["booking_date"].dt.month
     key = {}
 
@@ -236,6 +239,7 @@ def _plant_defects(rng: np.random.Generator, tx: pd.DataFrame):
     duplicated = pick(card | atm, "duplicate_load", taken)
 
     ledger.loc[timing, "booking_date"] += pd.Timedelta(days=3)          # booked in the following month
+    ledger["_extract_month"] = ledger["booking_date"].dt.strftime("%Y-%m")   # the monthly extract a row sits in
     ledger.loc[mismatch, "amount_eur"] = (
         ledger.loc[mismatch, "amount_eur"] + rng.choice([0.10, 1.00, 9.00, 10.00, 100.00], len(mismatch))).round(2)
     ledger.loc[non_positive[:15], "amount_eur"] *= -1
@@ -260,19 +264,54 @@ def _plant_defects(rng: np.random.Generator, tx: pd.DataFrame):
     return ledger, processor, key
 
 
+def _budget_workbook(path, month: str, rows: pd.DataFrame) -> None:
+    """The budget as Finance keeps it: an Excel sheet with a title above the headers."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font
+
+    from .intake import fixed_zip
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "Fee budget"
+    sheet["A1"] = f"Fee budget, {pd.Timestamp(month + '-01'):%B %Y}"
+    sheet["A1"].font = Font(bold=True, size=12)
+    for i, name in enumerate(rows.columns, start=1):
+        sheet.cell(row=3, column=i, value=name).font = Font(bold=True)
+    for r, row in enumerate(rows.itertuples(index=False), start=4):
+        for c, value in enumerate(row, start=1):
+            sheet.cell(row=r, column=c, value=value.item() if hasattr(value, "item") else value)
+    book.properties.created = book.properties.modified = datetime(2026, 12, 1)
+    book.save(path)
+    fixed_zip(path)
+
+
 def generate() -> dict:
     rng = np.random.default_rng(config.SEED)
     config.RAW.mkdir(parents=True, exist_ok=True)
+    exports = config.DEMO / "exports"
+    shutil.rmtree(exports, ignore_errors=True)
 
     customers = _customers(rng)
     transactions = _transactions(rng, customers)
     budget = _budget(rng, transactions)
     ledger, processor, key = _plant_defects(rng, transactions)
+    customers = customers.drop(columns=[c for c in customers if c.startswith("_")])
 
-    customers.drop(columns=[c for c in customers if c.startswith("_")]).to_csv(config.RAW / "crm_customers.csv", index=False)
-    ledger.to_csv(config.RAW / "core_ledger_transactions.csv", index=False)
-    processor.to_csv(config.RAW / "processor_settlement.csv", index=False)
-    budget.to_csv(config.RAW / "finance_budget.csv", index=False)
+    periods = [m.strftime("%Y-%m") for m in pd.date_range(config.PERIOD_START, config.SYNTHETIC_END, freq="MS")]
+    for name in ("core_ledger", "processor", "crm", "budget"):
+        (exports / name).mkdir(parents=True)
+    settled = pd.to_datetime(processor["settlement_date"]).dt.strftime("%Y-%m")
+    budget_month = pd.to_datetime(budget["month_start"]).dt.strftime("%Y-%m")
+    onboarded = pd.to_datetime(customers["onboarding_date"])
+    for month in periods:
+        ledger[ledger["_extract_month"] == month].drop(columns="_extract_month").to_csv(
+            exports / "core_ledger" / f"{month}.csv", index=False)
+        processor[settled == month].to_csv(exports / "processor" / f"{month}.csv", index=False)
+        last_day = pd.Timestamp(month + "-01") + pd.offsets.MonthEnd(0)
+        customers[onboarded <= last_day].assign(extract_date=last_day.date()).to_csv(
+            exports / "crm" / f"{month}.csv", index=False)
+        _budget_workbook(exports / "budget" / f"{month}.xlsx", month, budget[budget_month == month])
+
     pd.DataFrame(BRANCHES, columns=["branch_code", "branch_name", "region", "_share"]).drop(columns="_share").to_csv(
         config.RAW / "ref_branches.csv", index=False)
 
@@ -280,7 +319,7 @@ def generate() -> dict:
     (config.RAW / "_planted_defects.json").write_text(json.dumps({"counts": key_counts, "txn_refs": {
         k: v for k, v in key.items() if not isinstance(v, int)}}, indent=1), encoding="utf-8")
     return {"customers": len(customers), "ledger_rows": len(ledger), "processor_rows": len(processor),
-            "planted_defects": key_counts}
+            "months": periods, "planted_defects": key_counts}
 
 
 if __name__ == "__main__":

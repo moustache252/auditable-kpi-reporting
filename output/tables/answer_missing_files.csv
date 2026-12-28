@@ -1,0 +1,2 @@
+period,is_month_being_collected,team,file_expected,due_date,status,days_late,refused_files,last_refusal,needed_to_publish
+2026-11,true,Finance Controlling,Fee budget,2026-12-05,LATE,3,2,"2026-12-04: The headers were changed. Expected and not found: month_start, budget_transactions, budget_fee_per_transaction_eur. Found instead: Mois, Nb transactions budget, Frais par transaction (EUR).",false
