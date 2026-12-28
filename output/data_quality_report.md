@@ -2,7 +2,7 @@
 
 Reporting period: 2025-06-01 to 2026-11-30. Synthetic data.
 
-Built from 54 accepted files: one per team and month, the latest version.
+Built from 54 accepted files: one per team and month, the latest version, and only the latest customer export (it is a snapshot).
 
 ## Row count control
 

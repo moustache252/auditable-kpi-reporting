@@ -2,7 +2,7 @@
 
 Card payments, 2025-06-01 to 2026-11-30. Fictional bank, synthetic data. Every figure below is produced by the pipeline and can be traced to a table in `output/tables/`.
 
-**Inputs.** Last update: 8 December 2026 at 19:00 (simulated date). The report is built from 54 accepted files, one per team and month. November 2026: 3 of 4 files accepted. Late: Finance Controlling (Fee budget of November 2026, 3 days). 6 files were refused since 2 Dec 2026, each with a written reason (`output/tables/file_register.csv`).
+**Inputs.** Last update: 8 December 2026 at 19:00 (simulated date). The report is built from 54 accepted files: one per team and month, and only the latest customer export. November 2026: 3 of 4 files accepted. Late: Finance Controlling (Fee budget of November 2026, 3 days). 6 files were refused since 2 Dec 2026, each with a written reason (`output/tables/file_register.csv`).
 
 ## 1. The report now ties out to the cent, and it shows where the two systems disagree
 
